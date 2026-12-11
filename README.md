@@ -6,7 +6,9 @@ Keep a whole-codebase Rust review up to date as the code changes. Unchanged line
 
 Review Tracker is a self-hosted Git review workbench for one person. It is Rust-focused and can track review history across multiple projects and repositories. Each project has its own review ledger; the tool creates managed review worktrees and leaves development checkouts and source edits alone.
 
-This alpha is distributed as source. There are no downloadable release assets yet, and Windows source runs are not qualified. The interface is in English. Reviewer names are user-entered attribution; the service does not verify identity or provide multi-user accounts, teams, or shared authorization.
+This is an alpha; Windows source runs are not qualified. The interface is in English. Reviewer names are user-entered attribution; the service does not verify identity or provide multi-user accounts, teams, or shared authorization.
+
+![Review Tracker workbench showing a Rust file and selected review lines](assets/workbench.png)
 
 ## Features
 
