@@ -5,6 +5,7 @@ Milestone tags are immutable. Compare source without resetting a working checkou
 | Milestone | Tag | Commit | Scope |
 | --- | --- | --- | --- |
 | Standalone source extraction | `milestones/source-extraction` | `2ca0fe3d77682e73080a328f264ce631d4e0ccbe` | Generic Rust review engine and source workbench; packaging files follow in later commits. |
+| Native alpha packaging | `milestones/release-packaging` | `2967bb101bd43ad39078ad233e2d1e5e9b9d3429` | Pinned dependencies, native bundle and notice collection, release CI and Linux ARM64 qualification; Mac qualification and publication remain pending. |
 
 Release archives include a manifest identifying their exact source commit, native runtime versions and executable checksums. The public alpha tag is added after native smoke qualification. Intermediate commits and source-extraction tags are not complete release bundles.
 
