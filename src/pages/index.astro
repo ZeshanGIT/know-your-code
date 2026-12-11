@@ -1,0 +1,15 @@
+---
+import ReviewWorkbench from '../components/ReviewWorkbench.jsx';
+import ServiceApp from '../components/ServiceApp.jsx';
+const generic = Boolean(process.env.REVIEW_TRACKER_CONFIG);
+---
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{generic ? "Review tracker" : "AD review"}</title>
+  </head>
+  <body style="margin:0">
+    {generic ? <ServiceApp client:only="react" /> : <ReviewWorkbench client:only="react" />}
+  </body>
+</html>
