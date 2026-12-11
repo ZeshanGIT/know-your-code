@@ -152,7 +152,21 @@ export function clientAllowed(address,config) {
   return !!family&&config.blocks.check(ip,family===6?'ipv6':'ipv4');
 }
 export function saveConfig(raw,expected,filename=configPath(),priorRaw=null) {
-  if(process.env.REVIEW_TRACKER_CONFIG_LOCK!==path.resolve(filename)){
+  const heldLock=process.env.REVIEW_TRACKER_CONFIG_LOCK;
+  if(heldLock){
+    // Python holds the lock for the resolved config; parent directories may be
+    // reached through aliases such as macOS /var and /private/var.
+    let target,owner;
+    let isLink;
+    try {
+      // A symlink as the config file itself has a different adjacent .lock
+      // and is replaced by atomic rename; only directory aliases are safe.
+      isLink=fs.lstatSync(filename).isSymbolicLink();
+      target=fs.realpathSync(filename);owner=fs.realpathSync(heldLock);
+    } catch { fail('Cannot verify configuration lock ownership'); }
+    if(isLink)fail('A symlinked configuration file cannot be saved');
+    if(target!==owner)fail('Configuration lock belongs to a different file');
+  } else {
     const prior=loadConfig(filename);
     invokeEngine('config_save',{raw,expected,priorRaw:prior.raw,filename:path.resolve(filename),node:process.execPath,runner:path.join(installationRoot,'src/server/config-save.mjs')},{});
     return loadConfig(filename);

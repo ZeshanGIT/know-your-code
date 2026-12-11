@@ -44,6 +44,49 @@ test('config save is CAS guarded and preserves exact comments and text',()=>{
   assert.equal(fs.existsSync(saved.projects.alpha.ledger_path),false);
 });
 
+test('config save through a symlinked directory recognizes the held lock and preserves CAS',async()=>{
+  const f=fixture(), config=validateConfig(f.raw,f.filename), project=config.projects.alpha;
+  const plan=runEngine('advance_preview',identity(project,config.digest,{baseline:null,revision:null}),project);
+  runEngine('advance',identity(project,config.digest,{baseline:null,revision:null,plan_id:plan.plan_id,actor:'Reviewer'}),project);
+  const ledgerBefore=fs.readFileSync(project.ledger_path), alias=path.join(f.dir,'alias');
+  fs.symlinkSync(f.dir,alias,'dir');
+  const aliasConfig=path.join(alias,'config.toml'), candidate=path.join(f.dir,'candidate.toml');
+  const next=f.raw+'\n# User-authored note\n';fs.writeFileSync(candidate,next);
+  async function apply(expected){
+    const worker=spawnCaptured(process.execPath,[path.join(app,'review-tracker.mjs'),'config','apply',candidate,'--config',aliasConfig,'--expected',expected],{detached:true});
+    worker.child.stdin.end();let timer;
+    try {
+      return await Promise.race([worker.done,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('config save timed out waiting for the lock')),10000);})]);
+    } finally {
+      clearTimeout(timer);
+      // Kill the entire subprocess group, including any Python lock waiters.
+      try{process.kill(-worker.child.pid,'SIGKILL');}catch(error){if(error.code!=='ESRCH')throw error;}
+      await worker.done;
+    }
+  }
+  const saved=await apply(digest(f.raw));assert.equal(saved.code,0,saved.stderr);
+  assert.equal(fs.readFileSync(f.filename,'utf8'),next);
+  assert.equal((fs.readFileSync(f.filename,'utf8').match(/# User-authored note/g)||[]).length,1);
+  assert.deepEqual(fs.readFileSync(project.ledger_path),ledgerBefore);
+  const stale=await apply(digest(f.raw));assert.notEqual(stale.code,0);assert.match(stale.stderr,/changed/i);
+  assert.equal(fs.readFileSync(f.filename,'utf8'),next);assert.deepEqual(fs.readFileSync(project.ledger_path),ledgerBefore);
+});
+
+test('unverifiable or unrelated config lock ownership fails closed',()=>{
+  const f=fixture(), original=process.env.REVIEW_TRACKER_CONFIG_LOCK;
+  try {
+    process.env.REVIEW_TRACKER_CONFIG_LOCK=path.join(f.dir,'missing.toml');
+    assert.throws(()=>saveConfig(f.raw,digest(f.raw),f.filename),/Cannot verify configuration lock ownership/);
+    const other=path.join(f.dir,'other.toml');fs.writeFileSync(other,f.raw);
+    process.env.REVIEW_TRACKER_CONFIG_LOCK=other;
+    assert.throws(()=>saveConfig(f.raw,digest(f.raw),f.filename),/different file/);
+    const alias=path.join(f.dir,'file-link.toml');fs.symlinkSync(f.filename,alias);
+    process.env.REVIEW_TRACKER_CONFIG_LOCK=f.filename;
+    assert.throws(()=>saveConfig(f.raw,digest(f.raw),alias),/symlinked configuration file/);
+    assert.equal(fs.readFileSync(f.filename,'utf8'),f.raw);
+  } finally {if(original===undefined)delete process.env.REVIEW_TRACKER_CONFIG_LOCK;else process.env.REVIEW_TRACKER_CONFIG_LOCK=original;}
+});
+
 test('status on an uninitialized project does not create a ledger or registration',()=>{
   const f=fixture(),config=validateConfig(f.raw,f.filename),project=config.projects.alpha;
   assert.equal(runEngine('status',{},project).baseline,null);
