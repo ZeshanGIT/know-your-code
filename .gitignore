@@ -30,5 +30,3 @@ runtime.json
 *.pem
 *.key
 *.log
-
-.trace-runtime-*/

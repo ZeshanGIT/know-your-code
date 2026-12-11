@@ -23,7 +23,7 @@ The application is split between the Astro/React interface, the JavaScript servi
 - Update the README or configuration example when a user-facing command or supported setting changes.
 - Update `THIRD_PARTY_NOTICES.md` and use `scripts/collect-notices.py` when a dependency or packaged runtime changes. A release must not omit a required upstream license or notice.
 
-Before proposing a packaged runtime, build and qualify it on the target platform. The alpha does not promise release assets or cross-platform bundles.
+Before proposing a packaged runtime, build and qualify it on the target platform. The release workflow publishes only the supported native targets after their platform smoke checks pass.
 
 ## Checks
 

@@ -7,13 +7,13 @@ import {highlightFileLines} from '../src/components/highlight-lines.js';
 const runtimeUrl=fileURLToPath(import.meta.resolve('web-tree-sitter/web-tree-sitter.wasm'));
 const grammarUrl=fileURLToPath(import.meta.resolve('tree-sitter-rust/tree-sitter-rust.wasm'));
 test('AST roles and paired nesting preserve exact text and ignore strings and comments',async()=>{
- const source='// é😀 { [\r\nuse super::thing;\r\npub(crate) const AUDIT_CSE: Uuid = uuid!("{[(");\r\nfn check<T>(arg: Vec<T>) { foo([1, (2)]); if a < b { x > y; } }\r\n';
+ const source='// é😀 { [\r\nuse super::thing;\r\npub(crate) const CONFIG_ID: Uuid = uuid!("{[(");\r\nfn check<T>(arg: Vec<T>) { foo([1, (2)]); if a < b { x > y; } }\r\n';
  const fallback=highlightRust(source); assert.equal(fallback.map(t=>t.text).join(''),source);
  assert.equal(await initializeRustSyntax({runtimeUrl,grammarUrl}),true); assert.equal(rustSyntaxVersion(),1);
  const tokens=highlightRust(source);assert.equal(tokens.map(t=>t.text).join(''),source);
  assert.notEqual(tokens,fallback);
  const ranges=rustSyntaxRanges(source); const found=(text,kind)=>ranges.some(r=>source.slice(r.start,r.end)===text && r.classes===kind);
- assert.ok(found('super','rust-path-keyword'));assert.ok(found('pub','rust-keyword'));assert.ok(found('const','rust-keyword'));assert.ok(found('use','rust-keyword'));assert.ok(found('AUDIT_CSE','rust-constant'));assert.ok(found('Uuid','rust-type'));assert.ok(found('uuid','rust-macro'));
+ assert.ok(found('super','rust-path-keyword'));assert.ok(found('pub','rust-keyword'));assert.ok(found('const','rust-keyword'));assert.ok(found('use','rust-keyword'));assert.ok(found('CONFIG_ID','rust-constant'));assert.ok(found('Uuid','rust-type'));assert.ok(found('uuid','rust-macro'));
  const commentEnd=source.indexOf('\r\n');assert.ok(ranges.every(r=>r.start>=commentEnd));
  const strStart=source.indexOf('"{[("');assert.ok(ranges.every(r=>r.start<strStart||r.start>=strStart+5));
  const comparison=source.indexOf('a < b')+2;assert.ok(!ranges.some(r=>r.start===comparison));
@@ -36,12 +36,12 @@ test('raw strings, nested comments, operators and Unicode retain exact content',
 });
 
 test('qualified macros and generic method calls retain their syntactic categories',()=>{
- const source='use super::links::{normalize_links, LinkRow};\npub(crate) const AUDIT_CSE: Uuid = uuid::uuid!("f3ccc681");\nfn f() { normalize_links(); obj.select::<Uuid>(); }';
+ const source='use super::links::{normalize_items, ItemRow};\npub(crate) const CONFIG_ID: Uuid = uuid::uuid!("00000000-0000-0000-0000-000000000001");\nfn f() { normalize_items(); obj.select::<Uuid>(); }';
  const ranges=rustSyntaxRanges(source);
  const found=(text,kind)=>ranges.some(r=>source.slice(r.start,r.end)===text && r.classes===kind);
  assert.ok(found('uuid','rust-macro'));assert.ok(found('!','rust-macro'));
- assert.ok(found('AUDIT_CSE','rust-constant'));assert.ok(found('Uuid','rust-type'));
- assert.ok(found('normalize_links','rust-function'));assert.ok(found('select','rust-method'));
+ assert.ok(found('CONFIG_ID','rust-constant'));assert.ok(found('Uuid','rust-type'));
+ assert.ok(found('normalize_items','rust-function'));assert.ok(found('select','rust-method'));
  assert.equal(highlightRust(source).map(t=>t.text).join(''),source);
 });
 test('bracket colors cycle through the three VS Code defaults',()=>{

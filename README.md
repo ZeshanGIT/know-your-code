@@ -1,5 +1,7 @@
 # Review Tracker
 
+Keep a whole-codebase Rust review up to date as the code changes. Unchanged lines keep their review marks as you advance through Git commits.
+
 **Version:** `0.1.0-alpha.1`
 
 Review Tracker is a self-hosted Git review workbench for one person. It is Rust-focused and can track review history across multiple projects and repositories. Each project has its own review ledger; the tool creates managed review worktrees and leaves development checkouts and source edits alone.
@@ -17,6 +19,17 @@ This alpha is distributed as source. There are no downloadable release assets ye
 - Use the CLI to initialize, open, serve, stop, inspect, and validate a local service.
 
 The tracker does not stage changes in a development checkout or push repositories. Review advances update app-owned refs and ledgers in the configured repositories.
+
+## Install a native archive
+
+Choose the matching **Linux ARM64** or **Apple Silicon macOS** archive and its `.sha256` file from [Releases](https://github.com/ZeshanGIT/review-tracker/releases). Verify the checksum with `sha256sum -c FILE.sha256` on Linux or `shasum -a 256 -c FILE.sha256` on macOS, then extract the archive. Keep the extracted directory together; it contains Node, the Python engine and the web app. Git must be installed.
+
+```sh
+/path/to/review-tracker/bin/review-tracker init /absolute/path/to/git-repository
+/path/to/review-tracker/bin/review-tracker open
+```
+
+Add the extracted `bin` directory to `PATH` to use `review-tracker` from any directory. One service hosts all your configured projects. The initial native Linux target is Ubuntu 22.04 ARM64; macOS archives are unsigned and not notarized. Native Windows hosting is not supported in this alpha. See [PACKAGING.md](PACKAGING.md) for exact build targets and qualification boundaries.
 
 ## Run from source
 
@@ -57,6 +70,10 @@ Copy [examples/config.toml](examples/config.toml), replace its sample repository
 Each source names a fully qualified development ref and has `include`, `exclude`, `line_policy`, and `structure` settings. Globs are repository-relative and support `**`, `*`, and `?`; excludes take precedence. `text-v1` counts non-empty text lines, including comments and tests. `rust-production-v1` applies the built-in Rust production classifier and is an explicit policy, not a universal definition of production code. Rust structure can be enabled for signature-based review. Tracked regular UTF-8 text files up to 2 MiB are supported; binary files, symlinks, and submodules are skipped with a reason in the preview.
 
 After a project has a ledger, keep its project ID, ledger ID, data location, repository identity, and app-owned review refs stable. Moving or rebinding initialized data requires an explicit offline migration.
+
+## Open files in an editor
+
+The configuration example includes an optional Cursor profile; set `editor = "vscode"` for VS Code. Choose the profile under **Settings → Project configuration → External editor**. Editor roots are paths on the browser computer: `checkout_roots` maps repository IDs to live checkouts, and `review_root` maps the service's managed review-worktree root. For a remote mounted service, use `source_relationship = "mounted"` and the actual client mount paths. The toolbar opens the review worktree by default; live checkout links use the separate mapping.
 
 ## Backups and recovery
 

@@ -1,0 +1,141 @@
+name: Native release builds
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish a GitHub release when this run is started from a v* tag
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: ${{ matrix.target }} checks and native bundle
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: linux-arm64
+            runner: ubuntu-22.04-arm
+          - target: macos-arm64
+            runner: macos-15
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22.23.5
+          cache: npm
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: 3.12.10
+      - name: Install pinned Python build dependencies
+        run: |
+          python -m venv .venv
+          .venv/bin/python -m pip install -r requirements-build.txt
+      - name: Verify native runner architecture
+        env:
+          EXPECTED_TARGET: ${{ matrix.target }}
+        run: |
+          python - <<'PY'
+          import os, platform, subprocess
+          expected = os.environ['EXPECTED_TARGET']
+          node_target = subprocess.check_output(['node', '-p', "process.platform + '-' + process.arch"], text=True).strip()
+          machine = platform.machine().lower()
+          native = (platform.system() == 'Linux' and machine in ('aarch64', 'arm64') and expected == 'linux-arm64') or (platform.system() == 'Darwin' and machine in ('arm64', 'aarch64') and expected == 'macos-arm64')
+          if not native or node_target != expected.replace('macos', 'darwin'):
+              raise SystemExit(f'Expected a native {expected} runner, found {platform.system()} {machine} / Node {node_target}')
+          print(f'Native build target: {expected}; Python {platform.python_version()}; Node {node_target}')
+          PY
+      - name: Build, test, package, and smoke-test
+        env:
+          RELEASE_TAG: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || '' }}
+        run: |
+          if [ -n "$RELEASE_TAG" ]; then
+            .venv/bin/python scripts/release.py --output-dir "$RUNNER_TEMP/release" --tag "$RELEASE_TAG"
+          else
+            .venv/bin/python scripts/release.py --output-dir "$RUNNER_TEMP/release"
+          fi
+      - name: Upload native assets
+        uses: actions/upload-artifact@v4
+        with:
+          name: review-tracker-${{ matrix.target }}
+          path: |
+            ${{ runner.temp }}/release/*.tar.gz
+            ${{ runner.temp }}/release/*.tar.gz.sha256
+            ${{ runner.temp }}/release/*.release.json
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    name: Publish tagged release
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v') && (github.event_name == 'push' || inputs.publish == true)
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - name: Download Linux ARM64 assets
+        uses: actions/download-artifact@v4
+        with:
+          name: review-tracker-linux-arm64
+          path: assets/linux-arm64
+      - name: Download macOS ARM64 assets
+        uses: actions/download-artifact@v4
+        with:
+          name: review-tracker-macos-arm64
+          path: assets/macos-arm64
+      - name: Create combined checksum manifest
+        run: |
+          python - <<'PY'
+          import hashlib
+          from pathlib import Path
+          archives = sorted(Path('assets').glob('linux-arm64/*.tar.gz'))
+          archives += sorted(Path('assets').glob('macos-arm64/*.tar.gz'))
+          if len(archives) != 2:
+              raise SystemExit(f'Expected exactly two native archives, found {len(archives)}')
+          rows = []
+          for archive in sorted(archives, key=lambda path: path.name):
+              hasher = hashlib.sha256()
+              with archive.open('rb') as stream:
+                  for block in iter(lambda: stream.read(1024 * 1024), b''):
+                      hasher.update(block)
+              digest = hasher.hexdigest()
+              rows.append(f'{digest}  {archive.name}')
+          Path('assets/SHA256SUMS').write_text('\n'.join(rows) + '\n', encoding='ascii')
+          PY
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+            echo "Release $RELEASE_TAG already exists; refusing to replace published assets." >&2
+            exit 1
+          fi
+          gh release create "$RELEASE_TAG" \
+            --verify-tag \
+            --prerelease \
+            --latest=false \
+            --title "Review Tracker $RELEASE_TAG" \
+            --generate-notes \
+            assets/linux-arm64/*.tar.gz \
+            assets/linux-arm64/*.tar.gz.sha256 \
+            assets/linux-arm64/*.release.json \
+            assets/macos-arm64/*.tar.gz \
+            assets/macos-arm64/*.tar.gz.sha256 \
+            assets/macos-arm64/*.release.json \
+            assets/SHA256SUMS

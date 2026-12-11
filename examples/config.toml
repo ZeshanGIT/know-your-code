@@ -42,3 +42,19 @@ sources = [
 [editor_profiles.none]
 label = "No external editor"
 editor = "none"
+
+# Optional editor profile for local service + local browser on the same computer.
+# Select it in Settings after replacing these sample paths.
+[editor_profiles.local-cursor]
+label = "Cursor on this computer"
+editor = "cursor"
+platform = "posix"
+source_relationship = "local"
+review_root = "/path/to/review-tracker-data/review-worktrees"
+[editor_profiles.local-cursor.checkout_roots]
+core = "/path/to/core"
+services = "/path/to/services"
+
+# For a mounted remote service, use source_relationship = "mounted" and set
+# review_root / checkout_roots to their mounted paths on the browser computer.
+# For VS Code, use editor = "vscode" with the same path-mapping structure.

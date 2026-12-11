@@ -81,6 +81,7 @@ try{
    let input={};if(command==='link'&&words[1]&&words[1]!=='-')input=JSON.parse(fs.readFileSync(path.resolve(words[1]),'utf8'));else if(!process.stdin.isTTY){const chunks=[];for await(const chunk of process.stdin)chunks.push(chunk);const text=Buffer.concat(chunks).toString('utf8').trim();if(text)input=JSON.parse(text);}
    const identity={project_id:project.project_id,ledger_id:project.ledger_id,config_digest:config.digest};
    for(const key of Object.keys(identity))if(input[key]!==undefined&&input[key]!==identity[key])throw Error('Request '+key+' differs from the configured project; reload');
+   if(command==='advance'&&!options.plan&&!input.plan_id)throw Error('Run review-tracker preview first, then pass its plan_id with --plan to confirm the baseline update.');
    const action={preview:'advance_preview',advance:'advance',recover:'recover',status:'status',link:'highlight_create',upgrade:'upgrade'}[command]||options.action;
    if(!action)throw Error('Unknown command');
    if(command==='upgrade'){

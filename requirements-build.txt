@@ -1,0 +1,11 @@
+# Runtime modules frozen into the native review engine.
+-r requirements-runtime.txt
+
+# PyInstaller and its build-time dependencies are pinned so native Linux ARM64
+# and macOS ARM64 builds use the same Python packaging toolchain.
+altgraph==0.17.5
+macholib==1.16.3; sys_platform == "darwin"
+packaging==26.4
+pyinstaller==6.22.3
+pyinstaller-hooks-contrib==2026.11
+setuptools==84.2.1
