@@ -1,4 +1,5 @@
 import hashlib
+import errno
 import json
 import os
 import sqlite3
@@ -158,7 +159,7 @@ class ServiceTests(unittest.TestCase):
             old=git(root,'rev-parse',review); git(root,'branch','other',old)
             f.commit_file(0,'src/α.rs','fn changed() {}\n'); plan=f.preview(); original=service.git; triggered=[]
             def race(repo,args,**kwargs):
-                if args[:2]==['update-ref','--no-deref'] and str(repo)==str(root) and not triggered:
+                if args[:2]==['update-ref','--no-deref'] and Path(repo).resolve()==root.resolve() and not triggered:
                     git(root,'symbolic-ref',review,'refs/heads/other'); triggered.append(True)
                 return original(repo,args,**kwargs)
             with mock.patch.object(service,'git',side_effect=race):
@@ -434,10 +435,42 @@ class ServiceTests(unittest.TestCase):
     def test_non_utf8_path_is_reported_and_rename_does_not_abort_preview(self):
         with tempfile.TemporaryDirectory() as tmp:
             f=Fixture(tmp); root=f.repos[0]; bad=os.fsencode(root)+b'/invalid-\xff.txt'; new=os.fsencode(root)+b'/renamed-\xff.txt'
-            fd=os.open(bad,os.O_CREAT|os.O_WRONLY,0o600);os.write(fd,b'file content\n');os.close(fd)
-            git(root,'add','--all');git(root,'commit','-m','bad path'); plan=f.preview();self.assertTrue(any(item['reason']=='non-UTF-8 path' for item in plan['skipped']));f.apply(plan)
-            os.rename(bad,new);git(root,'add','--all');git(root,'commit','-m','rename bad path'); plan=f.preview()
-            self.assertTrue(any(item['reason']=='non-UTF-8 path' for item in plan['skipped']));f.apply(plan)
+            try:
+                fd=os.open(bad,os.O_CREAT|os.O_WRONLY,0o600)
+            except OSError as error:
+                if error.errno!=errno.EILSEQ: raise
+                # APFS rejects such filenames, but Git can store their raw bytes
+                # in its index and tree without creating an invalid working file.
+                blob=subprocess.run(['git','-C',str(root),'hash-object','-w','--stdin'],input=b'file content\n',stdout=subprocess.PIPE,check=True).stdout.strip()
+                def index_update(entries):
+                    subprocess.run(['git','-C',str(root),'update-index','--index-info'],input=entries,check=True)
+                index_update(b'100644 '+blob+b'\tinvalid-\xff.txt\n')
+                git(root,'commit','-m','bad tree path')
+                self.assertTrue(any(item['reason']=='non-UTF-8 path' for item in f.preview()['skipped']))
+                index_update(b'0 '+b'0'*len(blob)+b'\tinvalid-\xff.txt\n100644 '+blob+b'\trenamed-\xff.txt\n')
+                git(root,'commit','-m','rename bad tree path')
+                self.assertTrue(any(item['reason']=='non-UTF-8 path' for item in f.preview()['skipped']))
+            else:
+                with os.fdopen(fd,'wb') as file: file.write(b'file content\n')
+                git(root,'add','--all');git(root,'commit','-m','bad path'); plan=f.preview();self.assertTrue(any(item['reason']=='non-UTF-8 path' for item in plan['skipped']));f.apply(plan)
+                os.rename(bad,new);git(root,'add','--all');git(root,'commit','-m','rename bad path'); plan=f.preview()
+                self.assertTrue(any(item['reason']=='non-UTF-8 path' for item in plan['skipped']));f.apply(plan)
+
+    def test_non_utf8_git_tree_preview_when_filesystem_rejects_name(self):
+        real_open=os.open
+        def open_with_apfs_rules(file,*args,**kwargs):
+            if isinstance(file,bytes) and file.endswith(b'/invalid-\xff.txt'):
+                raise OSError(errno.EILSEQ,'Illegal byte sequence')
+            return real_open(file,*args,**kwargs)
+        with mock.patch.object(os,'open',side_effect=open_with_apfs_rules):
+            self.test_non_utf8_path_is_reported_and_rename_does_not_abort_preview()
+
+    def test_valid_utf8_rename_does_not_abort_preview(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            f=Fixture(tmp);f.apply(f.preview());root=f.repos[0]
+            git(root,'mv','src/α.rs','src/renamed.rs');git(root,'commit','-m','rename valid path')
+            plan=f.preview();f.apply(plan)
+            self.assertIn('s1/src/renamed.rs',[item['path'] for item in service.main('status',{'_context':f.ctx})['files']])
 
     def test_existing_ledger_reads_are_read_only(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -472,7 +505,7 @@ class ServiceTests(unittest.TestCase):
             with mock.patch.object(service,'update_group',side_effect=fail_second):
                 with self.assertRaises(service.ServiceError): f.apply(plan)
             changed=next(t for t in plan['targets'] if service.ref_value(t['root'],t['review_ref'])==t['commit_id'])
-            index=0 if Path(changed['root'])==f.repos[0] else 1
+            index=next(i for i,root in enumerate(f.repos) if root.resolve()==Path(changed['root']).resolve())
             new=f.commit_file(index,'external.txt','external\n'); git(changed['root'],'update-ref',changed['review_ref'],new)
             with self.assertRaisesRegex(service.ServiceError,'unexpected value|changed externally'):
                 service.main('recover',f.req(plan_id=plan['plan_id'],mode='rollback'))
