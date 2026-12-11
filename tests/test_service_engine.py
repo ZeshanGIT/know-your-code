@@ -235,7 +235,8 @@ class ServiceTests(unittest.TestCase):
 
     def test_worktree_system_alias_preserves_nofollow_and_identity(self):
         with tempfile.TemporaryDirectory() as tmp:
-            base=Path(tmp);physical=base/'physical';physical.mkdir();alias=base/'alias';alias.symlink_to(physical,target_is_directory=True)
+            # Keep this simulated alias independent of macOS's own /var alias.
+            base=Path(tmp).resolve();physical=base/'physical';physical.mkdir();alias=base/'alias';alias.symlink_to(physical,target_is_directory=True)
             f=Fixture(physical)
             f.ctx['data_dir']=str(alias/'data');f.ctx['ledger_path']=str(alias/'ledger_a.sqlite')
             actual_lstat=service.os.lstat
