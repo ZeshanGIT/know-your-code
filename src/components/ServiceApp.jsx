@@ -24,23 +24,13 @@ const literal=value=>Array.isArray(value)?'['+value.map(literal).join(', ')+']':
 const patterns=text=>text.split('\n').map(x=>x.trim()).filter(Boolean);
 const browserStorage=()=>{try{return window.localStorage;}catch{return null;}};
 const openedLabel=value=>value?`Last opened ${new Date(value).toLocaleString()}`:'Never opened';
-function legacyPreferences(prefix){
- const storage=browserStorage(), result={}; if(!storage)return result;
- const read=(key)=>storage.getItem(prefix+'-'+key);
- try {
-  const map={'theme':'theme','mode':'review_mode','sidebar-width':'file_sidebar_width','editor-profile':'editor_profile','reviewer':'reviewer'};
-  for(const [old,key] of Object.entries(map)){const value=read(old);if(value!==null)result[key]=key==='file_sidebar_width'?Number(value):value;}
-  for(const [old,key,invert] of [['focus-mode','overview_visible',true],['show-files','files_visible',false]]){const value=read(old);if(value==='true'||value==='false')result[key]=(value==='true')!==invert;}
-  const toolbar=JSON.parse(read('selection-toolbar-v1')||'null');if(toolbar?.version===1&&Array.isArray(toolbar.pinned))result.toolbar_pinned=toolbar.pinned;
- }catch{} return result;
-}
 export default function ServiceApp(){
  const dirtyRef=useRef(false), draftBusyRef=useRef(false), routeUrl=useRef(window.location.href);
  function allowNavigation(){return !draftBusyRef.current && (!dirtyRef.current || window.confirm('Discard the unsaved annotation draft?'));}
  const [catalog,setCatalog]=useState(null),[selected,setSelected]=useState(null),[error,setError]=useState(''),[settings,setSettings]=useState(false),[creating,setCreating]=useState(false),[epoch,setEpoch]=useState(0);
  const [raw,setRaw]=useState(''),[configDigest,setConfigDigest]=useState(''),[preview,setPreview]=useState(null),[saving,setSaving]=useState(false);
  const [name,setName]=useState(''),[reviewer,setReviewer]=useState(''),[sources,setSources]=useState([{id:'source',repository:'',path:'',development_ref:'refs/heads/main',include:'**',exclude:'',line_policy:'text-v1'}]);
- const [targets,setTargets]=useState(null),[importValues,setImportValues]=useState(null),[importSelected,setImportSelected]=useState({});
+ const [targets,setTargets]=useState(null);
  const catalogRef=useRef(null), preferenceQueue=useRef(Promise.resolve()), preferenceCount=useRef(0);
  const [preferencesSaving,setPreferencesSaving]=useState(false);
  const rawRef=useRef(''), originalRawRef=useRef(''), settingsRef=useRef(false), settingsGeneration=useRef(0), configConflictRef=useRef(false), validationVersion=useRef(0);
@@ -122,11 +112,6 @@ export default function ServiceApp(){
   const pending=preferenceQueue.current.then(run);preferenceQueue.current=pending.catch(()=>{});
   try{return await pending;}catch(e){setError(e.message);throw e;}finally{preferenceCount.current--;setPreferencesSaving(preferenceCount.current>0);}
  }
- function showLegacyImport(){
-  const scoped=legacyPreferences(prefix);
-  const values=scoped;setImportValues(values);
-  setImportSelected(Object.fromEntries(Object.keys(values).map(key=>[key,!Object.hasOwn(project.ui_overrides||{},key)&&!Object.hasOwn(catalog.ui_overrides||{},key)])));
- }
  // Review GETs carry identity assertions in their query, too.
  async function reviewApi(action,data={},post=false){
   const input={...data,project_id:project.id,ledger_id:project.ledger_id,config_digest:catalog.config_digest};
@@ -154,7 +139,7 @@ export default function ServiceApp(){
     {configConflict&&<div className="config-conflict" role="alert"><p>{configConflict}</p><div className="settings-actions"><Button variant="outline" onClick={copyConfigDraft}>Copy draft</Button><Button variant="outline" disabled={saving} onClick={reloadConfig}>Reload latest configuration</Button></div></div>}<p>This TOML file is shared with your agents. Edits preserve comments and use conflict detection. Review-scope changes apply through a new baseline preview.</p><Suspense fallback={<div className="config-editor-loading">Loading configuration editor…</div>}><ConfigEditor value={raw} theme={project?.ui?.theme||catalog.ui?.theme} onChange={value=>{setEditorRaw(value);setPreview(null);}}/></Suspense><div className="settings-actions"><Button variant="outline" disabled={saving} onClick={validate}>Validate & preview</Button><Button disabled={saving||preferencesSaving||!preview||Boolean(configConflict)} onClick={()=>save()}>Save configuration</Button></div>
     {preview&&<p role="status">Valid: {preview.projects.length} projects, {preview.repositories.length} repositories. Saving does not mark code reviewed.</p>}
    </>}
-   {project&&<section className="editor-settings"><h2>External editor</h2><p>The editor opens on this browser’s computer. Live line numbers are approximate when the checkout differs from the baseline.</p><label>Editor profile<select value={profileId} onChange={e=>{savePreferences({editor_profile:e.target.value}).catch(()=>{});}}><option value="none">No external editor</option>{Object.entries(catalog.profiles).filter(([id,p])=>id!=='none'&&p.editor!=='none').map(([id,p])=><option key={id} value={id}>{p.label}</option>)}</select></label><p>Configure checkout roots per repository and the review worktree root in the service TOML. Missing mappings disable only that editor action.</p>{profile&&<JsonPreview value={profile}/>}{targets&&<div className="editor-preview"><h3>Current file targets</h3><p>Repository: {targets.file?.repository_id} / {targets.file?.repo_path}</p><p>Baseline commit: {targets.file?.commit_id}</p><JsonPreview value={{live:targets.live,baseline:targets.baseline}}/>{targets.liveUrl&&<a href={targets.liveUrl}>Test live file in editor (line may differ)</a>}{targets.baselineUrl&&<a href={targets.baselineUrl}>Open review worktree in editor</a>}{!targets.liveUrl&&!targets.baselineUrl&&<p>No matching editor mapping is selected. Reading and review remain available.</p>}</div>}<div className="legacy-import"><Button variant="outline" onClick={showLegacyImport}>Review browser preferences for import</Button>{importValues&&<div><p>Choose values to save to this project. Current shared values are shown for comparison; selecting one replaces it.</p>{Object.keys(importValues).length===0?<p>No browser preferences found.</p>:Object.entries(importValues).map(([key,value])=><label className="legacy-import-row" key={key}><input type="checkbox" checked={Boolean(importSelected[key])} onChange={e=>setImportSelected(current=>({...current,[key]:e.target.checked}))}/><span><strong>{key}</strong><br/>Browser: {JSON.stringify(value)}<br/>Shared: {JSON.stringify(project.ui?.[key])}</span></label>)}<Button disabled={!Object.values(importSelected).some(Boolean)} onClick={async()=>{try{await savePreferences(Object.fromEntries(Object.entries(importValues).filter(([key])=>importSelected[key])));setImportValues(null);}catch{}}}>Import selected preferences</Button></div>}</div></section>}
+   {project&&<section className="editor-settings"><h2>External editor</h2><p>The editor opens on this browser’s computer. Live line numbers are approximate when the checkout differs from the baseline.</p><label>Editor profile<select value={profileId} onChange={e=>{savePreferences({editor_profile:e.target.value}).catch(()=>{});}}><option value="none">No external editor</option>{Object.entries(catalog.profiles).filter(([id,p])=>id!=='none'&&p.editor!=='none').map(([id,p])=><option key={id} value={id}>{p.label}</option>)}</select></label><p>Configure checkout roots per repository and the review worktree root in the service TOML. Missing mappings disable only that editor action.</p>{profile&&<JsonPreview value={profile}/>}{targets&&<div className="editor-preview"><h3>Current file targets</h3><p>Repository: {targets.file?.repository_id} / {targets.file?.repo_path}</p><p>Baseline commit: {targets.file?.commit_id}</p><JsonPreview value={{live:targets.live,baseline:targets.baseline}}/>{targets.liveUrl&&<a href={targets.liveUrl}>Test live file in editor (line may differ)</a>}{targets.baselineUrl&&<a href={targets.baselineUrl}>Open review worktree in editor</a>}{!targets.liveUrl&&!targets.baselineUrl&&<p>No matching editor mapping is selected. Reading and review remain available.</p>}</div>}</section>}
   </SheetContent></ConfigSheet>
  </>;
 }
