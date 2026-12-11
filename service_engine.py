@@ -8,6 +8,7 @@ import json
 import os
 import re
 import sqlite3
+import stat
 import subprocess
 import sys
 import tempfile
@@ -67,12 +68,36 @@ def ref_value(root, ref):
     p = git(root,['rev-parse','--verify','--quiet','--end-of-options',ref], allowed=(0,1))
     return p.stdout.decode('ascii').strip() or None
 
+# macOS ships these system-owned aliases at the filesystem root. Never resolve
+# arbitrary configured descendants: the secure walk must inspect each one.
+DARWIN_SYSTEM_PATH_ALIASES = {'/var':'/private/var','/tmp':'/private/tmp','/etc':'/private/etc'}
+
+def trusted_darwin_path(path):
+    path=Path(path).absolute()
+    if sys.platform!='darwin': return path
+    for alias,target in DARWIN_SYSTEM_PATH_ALIASES.items():
+        try: suffix=path.relative_to(alias)
+        except ValueError: continue
+        try:
+            link=os.lstat(alias)
+            if not stat.S_ISLNK(link.st_mode): return path
+            private=os.lstat('/private')
+            destination=os.lstat(target)
+            expected=os.path.normpath(os.path.join('/',os.readlink(alias)))
+            if (link.st_uid!=0 or private.st_uid!=0 or destination.st_uid!=0 or
+                not stat.S_ISDIR(private.st_mode) or not stat.S_ISDIR(destination.st_mode) or
+                expected!=target):
+                fail('Untrusted macOS system path alias','invalid_context')
+        except OSError: fail('Cannot verify macOS system path alias','invalid_context')
+        return Path(target)/suffix
+    return path
+
 def worktree_path(ctx, source):
     source=dict(source)
-    root=Path(ctx.get('worktree_root') or Path(ctx['data_dir'])/'review-worktrees').absolute()
+    root=trusted_darwin_path(ctx.get('worktree_root') or Path(ctx['data_dir'])/'review-worktrees')
     expected=root/ctx['project_id']/ctx['ledger_id']/source['source_id' if 'source_id' in source else 'id']
     supplied=source.get('worktree_path')
-    if supplied and Path(supplied).absolute()!=expected: fail('Review worktree path does not match project identity','invalid_context')
+    if supplied and trusted_darwin_path(supplied)!=expected: fail('Review worktree path does not match project identity','invalid_context')
     return expected
 
 def worktree_marker(ctx, source):

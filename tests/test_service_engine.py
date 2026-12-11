@@ -4,6 +4,8 @@ import os
 import sqlite3
 import subprocess
 import sys
+import stat
+from types import SimpleNamespace
 import tempfile
 import unittest
 from pathlib import Path
@@ -217,6 +219,40 @@ class ServiceTests(unittest.TestCase):
             self.assertEqual(f.apply(plan),result)
             self.assertEqual(service.main('operation_status',{'_context':f.ctx,'plan_id':plan['plan_id']})['status'],'complete')
             self.assertEqual(service.main('status',{'_context':f.ctx})['baseline']['id'],1)
+
+    def test_darwin_system_path_aliases_are_narrow_and_verified(self):
+        def entry(mode,uid=0): return SimpleNamespace(st_mode=mode,st_uid=uid)
+        entries={'/var':entry(stat.S_IFLNK),'/private':entry(stat.S_IFDIR),'/private/var':entry(stat.S_IFDIR)}
+        with mock.patch.object(service.sys,'platform','darwin'), mock.patch.object(service.os,'lstat',side_effect=lambda p: entries[str(p)]), mock.patch.object(service.os,'readlink',return_value='private/var'):
+            self.assertEqual(service.trusted_darwin_path('/var/folder/project'),Path('/private/var/folder/project'))
+            self.assertEqual(service.trusted_darwin_path('/various/folder'),Path('/various/folder'))
+            with mock.patch.object(service.os,'readlink',return_value='somewhere/else'):
+                with self.assertRaisesRegex(service.ServiceError,'Untrusted'): service.trusted_darwin_path('/var/folder')
+            entries['/var']=entry(stat.S_IFLNK,uid=501)
+            with self.assertRaisesRegex(service.ServiceError,'Untrusted'): service.trusted_darwin_path('/var/folder')
+        with mock.patch.object(service.sys,'platform','linux'):
+            self.assertEqual(service.trusted_darwin_path('/var/folder'),Path('/var/folder'))
+
+    def test_worktree_system_alias_preserves_nofollow_and_identity(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base=Path(tmp);physical=base/'physical';physical.mkdir();alias=base/'alias';alias.symlink_to(physical,target_is_directory=True)
+            f=Fixture(physical)
+            f.ctx['data_dir']=str(alias/'data');f.ctx['ledger_path']=str(alias/'ledger_a.sqlite')
+            actual_lstat=service.os.lstat
+            def lstat(p,*args,**kwargs):
+                if str(p)=='/private': return SimpleNamespace(st_mode=stat.S_IFDIR,st_uid=0)
+                if str(p)==str(alias): return SimpleNamespace(st_mode=stat.S_IFLNK,st_uid=0)
+                if str(p)==str(physical): return SimpleNamespace(st_mode=stat.S_IFDIR,st_uid=0)
+                return actual_lstat(p,*args,**kwargs)
+            with mock.patch.object(service.sys,'platform','darwin'), mock.patch.object(service,'DARWIN_SYSTEM_PATH_ALIASES',{str(alias):str(physical)}), mock.patch.object(service.os,'lstat',side_effect=lstat):
+                result=f.apply(f.preview());self.assertTrue(result['vector'])
+                for source in f.ctx['sources']:
+                    worktree=service.owned_worktree(f.ctx,source)
+                    self.assertTrue(worktree.is_relative_to(physical))
+                other=f.context('project_b','ledger_b');other['data_dir']=str(alias/'data');other['ledger_path']=str(alias/'ledger_b.sqlite')
+                outside=base/'outside';outside.mkdir();managed=physical/'data'/'review-worktrees'/'project_b';managed.symlink_to(outside,target_is_directory=True)
+                with self.assertRaises((OSError,service.ServiceError)): f.apply(f.preview(other),other)
+                self.assertEqual(list(outside.iterdir()),[])
 
     def test_worktree_refuses_symlink_ancestor(self):
         with tempfile.TemporaryDirectory() as tmp:
