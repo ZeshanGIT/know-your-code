@@ -164,7 +164,7 @@ export function saveConfig(raw,expected,filename=configPath(),priorRaw=null) {
       isLink=fs.lstatSync(filename).isSymbolicLink();
       target=fs.realpathSync(filename);owner=fs.realpathSync(heldLock);
     } catch { fail('Cannot verify configuration lock ownership'); }
-    if(isLink)fail('A symlinked configuration file cannot be saved');
+    if(isLink)fail('A symlinked configuration file cannot be saved; use --config with its real target');
     if(target!==owner)fail('Configuration lock belongs to a different file');
   } else {
     const prior=loadConfig(filename);

@@ -51,7 +51,7 @@ node review-tracker.mjs init /absolute/path/to/git-repository
 node review-tracker.mjs open
 ```
 
-`init` writes a new config and refuses to overwrite an existing one. Without a repository argument it creates an empty project catalog. The default config path is `$XDG_CONFIG_HOME/review-tracker/config.toml`, or `~/.config/review-tracker/config.toml` when `XDG_CONFIG_HOME` is unset. Use the same `--config /absolute/path/config.toml` option with each command to select another config.
+`init` writes a new config and refuses to overwrite an existing one. Without a repository argument it creates an empty project catalog. The default config path is `$XDG_CONFIG_HOME/review-tracker/config.toml`, or `~/.config/review-tracker/config.toml` when `XDG_CONFIG_HOME` is unset. Use the same `--config /absolute/path/config.toml` option with each command to select another config. The config file itself must be a regular file; point `--config` to the real target if it is a symlink. Symlinks in parent directories are supported.
 
 `open` starts or reuses the service and opens its URL in a browser. Use `--no-browser` on a headless machine. `serve` runs the server in the foreground; `stop` shuts down the matching service instance.
 
