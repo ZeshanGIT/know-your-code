@@ -1,0 +1,44 @@
+# Copy this file to your Review Tracker config path and replace the sample paths.
+# Paths below are examples; repository paths must point to Git worktree roots.
+
+version = 2
+
+[ui]
+theme = "light"
+syntax_theme = "vscode-plus" # vscode-plus, catppuccin, github, gruvbox, gruvbox-material
+
+[service]
+id = "single-user"
+data_dir = "/path/to/review-tracker-data"
+bind = "127.0.0.1"
+port = 4331
+reviewer = "Your name"
+default_project = "rust-platform"
+
+[repositories.core]
+path = "/path/to/core"
+
+[repositories.services]
+path = "/path/to/services"
+
+[projects.rust-platform]
+name = "Rust platform"
+ledger_id = "rust-platform-ledger"
+sources = [
+  { id = "core", repository = "core", development_ref = "refs/heads/main", include = ["crates/**"], exclude = ["**/tests/**", "**/benches/**"], line_policy = "rust-production-v1", structure = "rust" },
+  { id = "services", repository = "services", development_ref = "refs/heads/main", include = ["crates/**"], exclude = ["**/tests/**"], line_policy = "rust-production-v1", structure = "rust" },
+]
+
+# The same repository can belong to another project with its own ledger and refs.
+[projects.rust-experiments]
+name = "Rust experiments"
+ledger_id = "rust-experiments-ledger"
+sources = [
+  { id = "core", repository = "core", development_ref = "refs/heads/main", include = ["crates/experimental/**"], exclude = [], line_policy = "rust-production-v1", structure = "rust" },
+]
+
+# Repository paths above are on the service machine. To open files in an editor
+# on the browser machine, configure an editor profile with matching client roots.
+[editor_profiles.none]
+label = "No external editor"
+editor = "none"
