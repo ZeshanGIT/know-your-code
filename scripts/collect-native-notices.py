@@ -449,6 +449,24 @@ def build_index_section(files: list[NativeFile], platform_id: str) -> str:
     return "\n".join(lines)
 
 
+def native_output_path(index_path: Path, requested: Path) -> Path:
+    """Validate the output location while allowing aliases above the bundle."""
+    index_path = index_path.resolve(strict=True)
+    output = requested.absolute()
+    if output.exists() or output.is_symlink():
+        raise ValueError(f"Refusing to overwrite native notice directory: {output}")
+    if not index_path.is_file():
+        raise ValueError(f"Generated notice index is missing: {index_path.name}")
+    if output.name != "native" or output.parent.name != "third_party_licenses":
+        raise ValueError("Output must be <bundle>/third_party_licenses/native beside <bundle>/THIRD_PARTY_NOTICES.md")
+    if output.parent.is_symlink():
+        raise ValueError("Native notice parent cannot be a symlink")
+    parent = output.parent.resolve(strict=False)
+    if parent != index_path.parent / "third_party_licenses":
+        raise ValueError("Output must be <bundle>/third_party_licenses/native beside <bundle>/THIRD_PARTY_NOTICES.md")
+    return parent / "native"
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--analysis-toc", type=Path, required=True, help="PyInstaller Analysis-00.toc")
@@ -470,13 +488,7 @@ def main() -> int:
         runtime_root = args.runtime_root.resolve(strict=True)
         site_packages = args.python_site_packages.resolve(strict=True)
         index_path = args.index.resolve(strict=True)
-        output_dir = args.output_dir.absolute()
-        if output_dir.exists():
-            raise ValueError(f"Refusing to overwrite native notice directory: {output_dir}")
-        if not index_path.is_file():
-            raise ValueError(f"Generated notice index is missing: {index_path.name}")
-        if output_dir.name != "native" or output_dir.parent.name != "third_party_licenses" or output_dir.parent.parent != index_path.parent:
-            raise ValueError("Output must be <bundle>/third_party_licenses/native beside <bundle>/THIRD_PARTY_NOTICES.md")
+        output_dir = native_output_path(index_path, args.output_dir)
 
         analysis = toc_entries(read_toc(analysis_path))
         collected = toc_entries(read_toc(collect_path))
