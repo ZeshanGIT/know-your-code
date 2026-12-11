@@ -36,6 +36,12 @@ def run(command: list[str], *, cwd: Path, env: dict[str, str]) -> None:
     subprocess.run(command, cwd=cwd, env=env, check=True)
 
 
+def run_source_checks(npm: str, *, cwd: Path, env: dict[str, str]) -> None:
+    run([npm, "ci"], cwd=cwd, env=env)
+    run([npm, "test"], cwd=cwd, env=env)
+    run([sys.executable, "-m", "unittest", "discover", "-s", "tests", "-p", "test_*.py"], cwd=cwd, env=env)
+
+
 def archive_tree(bundle: Path, archive: Path, archive_root: str) -> None:
     def normalize(info: tarfile.TarInfo) -> tarfile.TarInfo:
         info.uid = 0
@@ -127,9 +133,7 @@ def main() -> None:
         bundle = temp_dir / "bundle"
         if not args.skip_source_checks:
             assert npm is not None
-            run([npm, "ci"], cwd=APP, env=env)
-            run([npm, "test"], cwd=APP, env=env)
-            run([npm, "run", "test:python"], cwd=APP, env=env)
+            run_source_checks(npm, cwd=APP, env=env)
         if not args.dist:
             assert npm is not None
             run([npm, "run", "build", "--", "--outDir", str(dist)], cwd=APP, env=env)

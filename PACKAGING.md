@@ -1,6 +1,6 @@
 # Packaging and release builds
 
-Know Your Code `0.1.0-alpha.1` is a single-person, self-hosted alpha. Release archives target **Linux ARM64** and **macOS ARM64**. Build each archive natively on its matching operating system. The builder rejects x64 hosts and does not cross-compile.
+Know Your Code `0.1.0-alpha.2` is a single-person, self-hosted alpha. Release archives target **Linux ARM64** and **macOS ARM64**. Build each archive natively on its matching operating system. The builder rejects x64 hosts and does not cross-compile.
 
 Each archive includes the Astro server and browser assets, only the Node packages traced from the shipped server and CLI, a native Node 22 executable, and the Python review engine frozen with PyInstaller. The target machine needs Git on `PATH`; it does not need Node or Python. The release smoke test checks this by exposing only Git through `PATH` after extraction.
 
@@ -9,9 +9,9 @@ Each archive includes the Astro server and browser assets, only the Node package
 Download the archive for the matching ARM64 platform and verify its checksum before extracting it:
 
 ```sh
-sha256sum -c know-your-code-v0.1.0-alpha.1-linux-arm64.tar.gz.sha256
-tar -xzf know-your-code-v0.1.0-alpha.1-linux-arm64.tar.gz
-cd know-your-code-v0.1.0-alpha.1-linux-arm64
+sha256sum -c know-your-code-v0.1.0-alpha.2-linux-arm64.tar.gz.sha256
+tar -xzf know-your-code-v0.1.0-alpha.2-linux-arm64.tar.gz
+cd know-your-code-v0.1.0-alpha.2-linux-arm64
 ./bin/know-your-code version
 ./bin/know-your-code init /absolute/path/to/git-repository
 ./bin/know-your-code open

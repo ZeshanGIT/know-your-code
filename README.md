@@ -2,7 +2,7 @@
 
 Keep a whole-codebase Rust review up to date as the code changes. Unchanged lines keep their review marks as you advance through Git commits.
 
-**Version:** `0.1.0-alpha.1`
+**Version:** `0.1.0-alpha.2`
 
 Know Your Code is a self-hosted Git review workbench for one person. It is Rust-focused and can track review history across multiple projects and repositories. Each project has its own review ledger; the tool creates managed review worktrees and leaves development checkouts and source edits alone.
 
