@@ -99,7 +99,7 @@ def main() -> None:
     if output_dir.resolve().is_relative_to(APP):
         raise ValueError("Release artifacts must be written outside the source checkout")
     output_dir.mkdir(parents=True, exist_ok=True)
-    stem = f"review-tracker-{expected_tag}-{target}"
+    stem = f"know-your-code-{expected_tag}-{target}"
     archive = output_dir / f"{stem}.tar.gz"
     checksum = output_dir / f"{archive.name}.sha256"
     manifest = output_dir / f"{stem}.release.json"
@@ -169,7 +169,7 @@ def main() -> None:
         archive_sha256 = digest(staged_archive)
         archive_size = staged_archive.stat().st_size
         release_manifest = {
-            "name": "review-tracker",
+            "name": "know-your-code",
             "version": version,
             "tag": expected_tag,
             "platform": target,

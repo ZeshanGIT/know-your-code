@@ -72,7 +72,7 @@ jobs:
       - name: Upload native assets
         uses: actions/upload-artifact@v4
         with:
-          name: review-tracker-${{ matrix.target }}
+          name: know-your-code-${{ matrix.target }}
           path: |
             ${{ runner.temp }}/release/*.tar.gz
             ${{ runner.temp }}/release/*.tar.gz.sha256
@@ -91,12 +91,12 @@ jobs:
       - name: Download Linux ARM64 assets
         uses: actions/download-artifact@v4
         with:
-          name: review-tracker-linux-arm64
+          name: know-your-code-linux-arm64
           path: assets/linux-arm64
       - name: Download macOS ARM64 assets
         uses: actions/download-artifact@v4
         with:
-          name: review-tracker-macos-arm64
+          name: know-your-code-macos-arm64
           path: assets/macos-arm64
       - name: Create combined checksum manifest
         run: |
@@ -130,7 +130,7 @@ jobs:
             --verify-tag \
             --prerelease \
             --latest=false \
-            --title "Review Tracker $RELEASE_TAG" \
+            --title "Know Your Code $RELEASE_TAG" \
             --generate-notes \
             assets/linux-arm64/*.tar.gz \
             assets/linux-arm64/*.tar.gz.sha256 \

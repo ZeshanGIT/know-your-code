@@ -53,7 +53,7 @@ Schema 2 and 3 remain readable but cannot be written by the new engine. Stop
 the service and explicitly upgrade with an exclusive private SQLite backup:
 
 ```sh
-review-tracker upgrade --project PROJECT --offline --backup /absolute/new-backup.sqlite3
+know-your-code upgrade --project PROJECT --offline --backup /absolute/new-backup.sqlite3
 ```
 
 Schema 3 to 4 creates only the annotation tables and updates the schema metadata

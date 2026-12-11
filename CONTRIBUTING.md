@@ -1,6 +1,6 @@
 # Contributing
 
-Thanks for helping improve Review Tracker. The current alpha is a self-hosted, single-person review workbench with a Rust focus. Changes should preserve that scope and keep project ledgers, review refs, and source repository boundaries explicit.
+Thanks for helping improve Know Your Code. The current alpha is a self-hosted, single-person review workbench with a Rust focus. Changes should preserve that scope and keep project ledgers, review refs, and source repository boundaries explicit.
 
 ## Development setup
 

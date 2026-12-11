@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Assemble a native ARM64 Review Tracker runtime from explicit build inputs."""
+"""Assemble a native ARM64 Know Your Code runtime from explicit build inputs."""
 from __future__ import annotations
 
 import argparse
@@ -494,7 +494,7 @@ except Exception as exc:
         collect_notices(output, node_root, browser_packages)
         collect_native_notices(output, work)
 
-        launcher = output / "bin/review-tracker"
+        launcher = output / "bin/know-your-code"
         launcher.parent.mkdir(parents=True)
         launcher.write_text(
             """#!/bin/sh
@@ -509,7 +509,7 @@ exec "$install_root/runtime/node" "$install_root/review-tracker.mjs" "$@"
         )
         launcher.chmod(0o755)
         metadata = {
-            "name": "review-tracker",
+            "name": "know-your-code",
             "version": version,
             "platform": platform_id,
             "node": node_version,

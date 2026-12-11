@@ -3,7 +3,7 @@ import { loadConfig, clientAllowed } from './server/service-core.mjs';
 
 // This single-person app accepts only clients allowed by its service config.
 export const onRequest = defineMiddleware((context, next) => {
-  if (!process.env.REVIEW_TRACKER_CONFIG) return new Response('Start the app with review-tracker serve or open.', {status:503});
+  if (!process.env.REVIEW_TRACKER_CONFIG) return new Response('Start the app with know-your-code serve or open.', {status:503});
   try {
     if (!clientAllowed(context.clientAddress, loadConfig())) return new Response('Forbidden', {status:403});
   } catch {

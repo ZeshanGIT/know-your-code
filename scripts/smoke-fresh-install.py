@@ -97,7 +97,7 @@ def run(
     )
     if completed.returncode:
         raise RuntimeError(
-            f"review-tracker {' '.join(arguments)} failed ({completed.returncode}):\n"
+            f"know-your-code {' '.join(arguments)} failed ({completed.returncode}):\n"
             f"stdout: {completed.stdout}\nstderr: {completed.stderr}"
         )
     value = completed.stdout.strip()
@@ -184,12 +184,12 @@ def landing_page(url: str) -> None:
     if len(body) > 2 * 1024 * 1024:
         raise RuntimeError("Service landing page exceeded the smoke-test response limit")
     html = body.decode("utf-8")
-    if "<title>Review tracker</title>" not in html:
-        raise RuntimeError("Service landing page did not render the generic Review Tracker application")
+    if "<title>Know Your Code</title>" not in html:
+        raise RuntimeError("Service landing page did not render the Know Your Code application")
 
 
 def run_smoke(install_root: Path, scratch: Path) -> None:
-    launcher = install_root / "bin/review-tracker"
+    launcher = install_root / "bin/know-your-code"
     if not launcher.is_file() or not os.access(launcher, os.X_OK):
         raise ValueError("Release launcher is missing or not executable")
     manifest = json.loads((install_root / "bundle-manifest.json").read_text(encoding="utf-8"))
@@ -225,7 +225,7 @@ def run_smoke(install_root: Path, scratch: Path) -> None:
             "GIT_COMMITTER_EMAIL": "release-smoke@example.invalid",
             "GIT_TERMINAL_PROMPT": "0",
             "PYTHONDONTWRITEBYTECODE": "1",
-            "REVIEW_TRACKER_CONFIG": str(config_root / "review-tracker/config.toml"),
+            "REVIEW_TRACKER_CONFIG": str(config_root / "know-your-code/config.toml"),
         }
     )
     repository = scratch / "tiny-rust-repository"

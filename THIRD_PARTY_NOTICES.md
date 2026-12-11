@@ -1,6 +1,6 @@
 # Third-party notices
 
-Review Tracker includes or uses third-party software and design assets. Each component remains subject to its upstream license. The source repository does not vendor `node_modules` or Python packages. Release inventory covers runtime dependencies and packages present in compiled browser/SSR assets; for build-graph packages, it copies only license and notice files from source `node_modules`, not package code. The generated inventory links to the full collected texts in `third_party_licenses/`.
+Know Your Code includes or uses third-party software and design assets. Each component remains subject to its upstream license. The source repository does not vendor `node_modules` or Python packages. Release inventory covers runtime dependencies and packages present in compiled browser/SSR assets; for build-graph packages, it copies only license and notice files from source `node_modules`, not package code. The generated inventory links to the full collected texts in `third_party_licenses/`.
 
 Run `scripts/collect-notices.py` as part of packaging. It copies upstream license files from the installed runtime trees and writes a package inventory. It stops with an actionable error if a component lacks a discoverable license or notice file. Include the bundled Node.js distribution's full root `LICENSE` (which includes its third-party notices), any `LICENSES/` directory supplied with that distribution, Python's full standard-library `LICENSE.txt`, and PyInstaller's `COPYING.txt` (which contains its bootloader exception).
 
@@ -20,7 +20,7 @@ If an installed npm package omits its notice file, pass `--npm-license-override 
 
 Astro console color helpers use `picocolors@1.1.1`, an API-compatible alias for the `piccolore@0.1.3` import. The published `piccolore` package declares ISC but omits its license text; the alias uses `picocolors`' genuine upstream ISC `LICENSE`, which the release collector includes.
 
-The syntax palettes adapt color values to Review Tracker's local token roles. The upstream theme implementations are not copied into the application.
+The syntax palettes adapt color values to Know Your Code's local token roles. The upstream theme implementations are not copied into the application.
 
 - **VS Code Plus:** color references from [Microsoft VS Code's default themes](https://github.com/microsoft/vscode/tree/main/extensions/theme-defaults/themes), under the repository's [MIT license](https://github.com/microsoft/vscode/blob/main/LICENSE.txt).
 - **Catppuccin:** color references from the [Catppuccin palette](https://github.com/catppuccin/palette/blob/main/palette.json), released under [MIT](https://github.com/catppuccin/palette/blob/main/LICENSE).

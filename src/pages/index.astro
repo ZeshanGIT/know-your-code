@@ -7,7 +7,7 @@ const generic = Boolean(process.env.REVIEW_TRACKER_CONFIG);
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{generic ? "Review tracker" : "AD review"}</title>
+    <title>Know Your Code</title>
   </head>
   <body style="margin:0">
     {generic ? <ServiceApp client:only="react" /> : <ReviewWorkbench client:only="react" />}

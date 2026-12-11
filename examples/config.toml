@@ -1,4 +1,4 @@
-# Copy this file to your Review Tracker config path and replace the sample paths.
+# Copy this file to your Know Your Code config path and replace the sample paths.
 # Paths below are examples; repository paths must point to Git worktree roots.
 
 version = 2
@@ -9,7 +9,7 @@ syntax_theme = "vscode-plus" # vscode-plus, catppuccin, github, gruvbox, gruvbox
 
 [service]
 id = "single-user"
-data_dir = "/path/to/review-tracker-data"
+data_dir = "/path/to/know-your-code-data"
 bind = "127.0.0.1"
 port = 4331
 reviewer = "Your name"
@@ -50,7 +50,7 @@ label = "Cursor on this computer"
 editor = "cursor"
 platform = "posix"
 source_relationship = "local"
-review_root = "/path/to/review-tracker-data/review-worktrees"
+review_root = "/path/to/know-your-code-data/review-worktrees"
 [editor_profiles.local-cursor.checkout_roots]
 core = "/path/to/core"
 services = "/path/to/services"

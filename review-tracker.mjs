@@ -38,7 +38,7 @@ async function serve(config){
  function cleanup(){if(cleaned)return;cleaned=true;try{fs.closeSync(fd);fs.unlinkSync(lock);fs.unlinkSync(recordPath(config));}catch{}}
  for(const signal of ['SIGTERM','SIGINT'])process.on(signal,()=>child.kill(signal));
  child.on('exit',code=>{cleanup();process.exitCode=code||0;});child.on('error',e=>{cleanup();console.error(e.message);process.exitCode=1;});
- print(`Review tracker service: ${url}`);
+ print(`Know Your Code service: ${url}`);
 }
 async function open(config){
  let record=readRecord(config);
@@ -53,7 +53,7 @@ async function open(config){
 }
 try{
  if(command==='version'||options.version){print(JSON.parse(fs.readFileSync(path.join(home,'package.json'),'utf8')).version);}
- else if(['help','--help'].includes(command)||options.help){print('review-tracker init [repository] --config FILE\nreview-tracker serve|open|stop --config FILE [--no-browser]\nreview-tracker config show|validate|apply [FILE] --expected DIGEST\nreview-tracker projects\nreview-tracker status|preview|advance|recover --project ID [--plan UUID --mode finish|rollback]\nreview-tracker request --project ID --action ACTION < request.json\nreview-tracker link [JSON_FILE|-] --project ID\nreview-tracker upgrade --project ID --offline --backup FILE\nreview-tracker doctor');}
+ else if(['help','--help'].includes(command)||options.help){print('know-your-code init [repository] --config FILE\nknow-your-code serve|open|stop --config FILE [--no-browser]\nknow-your-code config show|validate|apply [FILE] --expected DIGEST\nknow-your-code projects\nknow-your-code status|preview|advance|recover --project ID [--plan UUID --mode finish|rollback]\nknow-your-code request --project ID --action ACTION < request.json\nknow-your-code link [JSON_FILE|-] --project ID\nknow-your-code upgrade --project ID --offline --backup FILE\nknow-your-code doctor');}
  else if(command==='init'){
   const filename=configPath();if(fs.existsSync(filename))throw Error('Configuration already exists; use the app to add projects.');
   const raw=starterConfig({repository:words[1]?path.resolve(words[1]):null,filename,port:Number(options.port||4331)});fs.mkdirSync(path.dirname(filename),{recursive:true,mode:0o700});fs.writeFileSync(filename,raw,{flag:'wx',mode:0o600});print(filename);
@@ -81,7 +81,7 @@ try{
    let input={};if(command==='link'&&words[1]&&words[1]!=='-')input=JSON.parse(fs.readFileSync(path.resolve(words[1]),'utf8'));else if(!process.stdin.isTTY){const chunks=[];for await(const chunk of process.stdin)chunks.push(chunk);const text=Buffer.concat(chunks).toString('utf8').trim();if(text)input=JSON.parse(text);}
    const identity={project_id:project.project_id,ledger_id:project.ledger_id,config_digest:config.digest};
    for(const key of Object.keys(identity))if(input[key]!==undefined&&input[key]!==identity[key])throw Error('Request '+key+' differs from the configured project; reload');
-   if(command==='advance'&&!options.plan&&!input.plan_id)throw Error('Run review-tracker preview first, then pass its plan_id with --plan to confirm the baseline update.');
+   if(command==='advance'&&!options.plan&&!input.plan_id)throw Error('Run know-your-code preview first, then pass its plan_id with --plan to confirm the baseline update.');
    const action={preview:'advance_preview',advance:'advance',recover:'recover',status:'status',link:'highlight_create',upgrade:'upgrade'}[command]||options.action;
    if(!action)throw Error('Unknown command');
    if(command==='upgrade'){

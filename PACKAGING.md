@@ -1,6 +1,6 @@
 # Packaging and release builds
 
-Review Tracker `0.1.0-alpha.1` is a single-person, self-hosted alpha. Release archives target **Linux ARM64** and **macOS ARM64**. Build each archive natively on its matching operating system. The builder rejects x64 hosts and does not cross-compile.
+Know Your Code `0.1.0-alpha.1` is a single-person, self-hosted alpha. Release archives target **Linux ARM64** and **macOS ARM64**. Build each archive natively on its matching operating system. The builder rejects x64 hosts and does not cross-compile.
 
 Each archive includes the Astro server and browser assets, only the Node packages traced from the shipped server and CLI, a native Node 22 executable, and the Python review engine frozen with PyInstaller. The target machine needs Git on `PATH`; it does not need Node or Python. The release smoke test checks this by exposing only Git through `PATH` after extraction.
 
@@ -9,12 +9,12 @@ Each archive includes the Astro server and browser assets, only the Node package
 Download the archive for the matching ARM64 platform and verify its checksum before extracting it:
 
 ```sh
-sha256sum -c review-tracker-v0.1.0-alpha.1-linux-arm64.tar.gz.sha256
-tar -xzf review-tracker-v0.1.0-alpha.1-linux-arm64.tar.gz
-cd review-tracker-v0.1.0-alpha.1-linux-arm64
-./bin/review-tracker version
-./bin/review-tracker init /absolute/path/to/git-repository
-./bin/review-tracker open
+sha256sum -c know-your-code-v0.1.0-alpha.1-linux-arm64.tar.gz.sha256
+tar -xzf know-your-code-v0.1.0-alpha.1-linux-arm64.tar.gz
+cd know-your-code-v0.1.0-alpha.1-linux-arm64
+./bin/know-your-code version
+./bin/know-your-code init /absolute/path/to/git-repository
+./bin/know-your-code open
 ```
 
 For macOS, use the `macos-arm64` archive name and the platform checksum file. `init` writes a new local config and refuses to overwrite one. `open` starts the service and opens its URL; use `--no-browser` on a headless machine. The service binds to loopback by default. This release has no user authentication, so keep it on the local machine and do not expose it to a shared or public network.
@@ -30,7 +30,7 @@ Use Node 22, Python 3.10 or later, Git, and a native ARM64 host. Install the pin
 ```sh
 python3 -m venv .venv
 .venv/bin/python -m pip install -r requirements-build.txt
-.venv/bin/python scripts/release.py --output-dir /tmp/review-tracker-release
+.venv/bin/python scripts/release.py --output-dir /tmp/know-your-code-release
 ```
 
 The release script runs a clean `npm ci`, the JavaScript and Python test suites, and an Astro build into a temporary directory. It freezes the Python engine, traces external server and CLI dependencies with the pinned build-only `@vercel/nft`, inventories npm packages compiled into the server and browser assets for their license and notice files, copies the allowlisted runtime files and full upstream notices, writes a native `.tar.gz` archive and SHA-256 sidecar, then extracts the archive into a disposable directory for the end-to-end smoke test. It refuses a build whose Node trace contains an unclassified warning or references an unapproved source path. No live config, runtime state, ledger, reviewed repository, worktree, history, vault files, or source test fixture is packaged.
@@ -41,7 +41,7 @@ The local system Node installation must include its upstream license text. If th
 
 ```sh
 .venv/bin/python scripts/release.py \
-  --output-dir /tmp/review-tracker-release \
+  --output-dir /tmp/know-your-code-release \
   --node /usr/bin/node \
   --node-root /usr/share/doc/nodejs
 ```
@@ -52,6 +52,6 @@ Maintainers may reuse an already-qualified isolated Astro build without rerunnin
 
 ## Verification boundaries
 
-`scripts/smoke-fresh-install.py` extracts only the supplied release archive into a new temporary directory. It creates a tiny independent Rust Git repository and temporary XDG config/data paths, initializes a project and baseline, exercises mark/stage/annotation and baseline advancement, restarts the local loopback service, requests the health endpoint and Astro landing page after both starts, and confirms saved state survives the restart. Its cleanup targets only that temporary service and data. It does not read, stop, or clean a user's existing Review Tracker service or repository.
+`scripts/smoke-fresh-install.py` extracts only the supplied release archive into a new temporary directory. It creates a tiny independent Rust Git repository and temporary XDG config/data paths, initializes a project and baseline, exercises mark/stage/annotation and baseline advancement, restarts the local loopback service, requests the health endpoint and Astro landing page after both starts, and confirms saved state survives the restart. Its cleanup targets only that temporary service and data. It does not read, stop, or clean a user's existing Know Your Code service or repository.
 
 The smoke test is a bounded packaging check. It does not qualify Windows, x64, public hosting, authentication, lower Linux library baselines, or earlier macOS versions.

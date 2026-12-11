@@ -1,14 +1,14 @@
-# Review Tracker
+# Know Your Code
 
 Keep a whole-codebase Rust review up to date as the code changes. Unchanged lines keep their review marks as you advance through Git commits.
 
 **Version:** `0.1.0-alpha.1`
 
-Review Tracker is a self-hosted Git review workbench for one person. It is Rust-focused and can track review history across multiple projects and repositories. Each project has its own review ledger; the tool creates managed review worktrees and leaves development checkouts and source edits alone.
+Know Your Code is a self-hosted Git review workbench for one person. It is Rust-focused and can track review history across multiple projects and repositories. Each project has its own review ledger; the tool creates managed review worktrees and leaves development checkouts and source edits alone.
 
 This is an alpha; Windows source runs are not qualified. The interface is in English. Reviewer names are user-entered attribution; the service does not verify identity or provide multi-user accounts, teams, or shared authorization.
 
-![Review Tracker workbench showing a Rust file and selected review lines](assets/workbench.png)
+![Know Your Code workbench showing a Rust file and selected review lines](assets/workbench.png)
 
 ## Features
 
@@ -24,14 +24,14 @@ The tracker does not stage changes in a development checkout or push repositorie
 
 ## Install a native archive
 
-Choose the matching **Linux ARM64** or **Apple Silicon macOS** archive and its `.sha256` file from [Releases](https://github.com/ZeshanGIT/review-tracker/releases). Verify the checksum with `sha256sum -c FILE.sha256` on Linux or `shasum -a 256 -c FILE.sha256` on macOS, then extract the archive. Keep the extracted directory together; it contains Node, the Python engine and the web app. Git must be installed.
+Choose the matching **Linux ARM64** or **Apple Silicon macOS** archive and its `.sha256` file from [Releases](https://github.com/ZeshanGIT/know-your-code/releases). Verify the checksum with `sha256sum -c FILE.sha256` on Linux or `shasum -a 256 -c FILE.sha256` on macOS, then extract the archive. Keep the extracted directory together; it contains Node, the Python engine and the web app. Git must be installed.
 
 ```sh
-/path/to/review-tracker/bin/review-tracker init /absolute/path/to/git-repository
-/path/to/review-tracker/bin/review-tracker open
+/path/to/know-your-code/bin/know-your-code init /absolute/path/to/git-repository
+/path/to/know-your-code/bin/know-your-code open
 ```
 
-Add the extracted `bin` directory to `PATH` to use `review-tracker` from any directory. One service hosts all your configured projects. The initial native Linux target is Ubuntu 22.04 ARM64; macOS archives are unsigned and not notarized. Native Windows hosting is not supported in this alpha. See [PACKAGING.md](PACKAGING.md) for exact build targets and qualification boundaries.
+Add the extracted `bin` directory to `PATH` to use `know-your-code` from any directory. One service hosts all your configured projects. The initial native Linux target is Ubuntu 22.04 ARM64; macOS archives are unsigned and not notarized. Native Windows hosting is not supported in this alpha. See [PACKAGING.md](PACKAGING.md) for exact build targets and qualification boundaries.
 
 ## Run from source
 
@@ -47,20 +47,20 @@ npm run build
 Initialize a config for one repository and open the local service:
 
 ```sh
-node review-tracker.mjs init /absolute/path/to/git-repository
-node review-tracker.mjs open
+./bin/know-your-code init /absolute/path/to/git-repository
+./bin/know-your-code open
 ```
 
-`init` writes a new config and refuses to overwrite an existing one. Without a repository argument it creates an empty project catalog. The default config path is `$XDG_CONFIG_HOME/review-tracker/config.toml`, or `~/.config/review-tracker/config.toml` when `XDG_CONFIG_HOME` is unset. Use the same `--config /absolute/path/config.toml` option with each command to select another config. The config file itself must be a regular file; point `--config` to the real target if it is a symlink. Symlinks in parent directories are supported.
+`init` writes a new config and refuses to overwrite an existing one. Without a repository argument it creates an empty project catalog. The default config path is `$XDG_CONFIG_HOME/know-your-code/config.toml`, or `~/.config/know-your-code/config.toml` when `XDG_CONFIG_HOME` is unset. Use the same `--config /absolute/path/config.toml` option with each command to select another config. The config file itself must be a regular file; point `--config` to the real target if it is a symlink. Symlinks in parent directories are supported.
 
 `open` starts or reuses the service and opens its URL in a browser. Use `--no-browser` on a headless machine. `serve` runs the server in the foreground; `stop` shuts down the matching service instance.
 
 ```sh
-node review-tracker.mjs serve --config /absolute/path/config.toml
-node review-tracker.mjs stop --config /absolute/path/config.toml
-node review-tracker.mjs doctor --config /absolute/path/config.toml
-node review-tracker.mjs config show --config /absolute/path/config.toml
-node review-tracker.mjs config validate examples/config.toml
+./bin/know-your-code serve --config /absolute/path/config.toml
+./bin/know-your-code stop --config /absolute/path/config.toml
+./bin/know-your-code doctor --config /absolute/path/config.toml
+./bin/know-your-code config show --config /absolute/path/config.toml
+./bin/know-your-code config validate examples/config.toml
 ```
 
 After opening a project, confirm its previewed baseline before starting a review. Set your reviewer name in Settings. It is recorded as attribution and is not an authenticated identity.
@@ -79,12 +79,12 @@ The configuration example includes an optional Cursor profile; set `editor = "vs
 
 ## Backups and recovery
 
-Take backups during a stopped-writer window. Stop the service, then back up the config, the entire configured data directory, any explicitly configured ledger, snapshot, or worktree locations outside it, and every configured Git repository with its objects and refs. Keep these parts together. SQLite data belongs on local storage, not a network mount. Review Tracker does not provide a general restore command.
+Take backups during a stopped-writer window. Stop the service, then back up the config, the entire configured data directory, any explicitly configured ledger, snapshot, or worktree locations outside it, and every configured Git repository with its objects and refs. Keep these parts together. SQLite data belongs on local storage, not a network mount. Know Your Code does not provide a general restore command.
 
 An advance spanning several repositories uses separate Git operations, so an interruption can leave a recovery operation. Dirty, staged, or conflicted review worktrees and incomplete Git operations block an advance; the app does not automatically stash, reset, or clean them. Use the recovery plan ID reported by the interrupted operation:
 
 ```sh
-node review-tracker.mjs recover --project rust-platform --plan PLAN_UUID --mode finish
+./bin/know-your-code recover --project rust-platform --plan PLAN_UUID --mode finish
 # Use --mode rollback to restore known pre-advance refs instead.
 ```
 
@@ -96,4 +96,4 @@ The service binds to loopback by default. Remote browser access is intended only
 
 ## License and notices
 
-Review Tracker is licensed under the MIT License; see [LICENSE](LICENSE). Third-party components retain their upstream licenses. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md); packaged builds include the license texts collected from the installed runtime dependencies.
+Know Your Code is licensed under the MIT License; see [LICENSE](LICENSE). Third-party components retain their upstream licenses. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md); packaged builds include the license texts collected from the installed runtime dependencies.

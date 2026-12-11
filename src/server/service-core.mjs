@@ -45,7 +45,7 @@ function ref(root, value, name) {
 }
 export function defaultConfigPath() {
   const base=process.env.XDG_CONFIG_HOME || (process.platform==='win32' ? process.env.APPDATA : path.join(os.homedir(),'.config'));
-  return path.join(base,'review-tracker','config.toml');
+  return path.join(base,'know-your-code','config.toml');
 }
 export function configPath() { return path.resolve(process.env.REVIEW_TRACKER_CONFIG || defaultConfigPath()); }
 export function validateConfig(raw, filename=configPath()) {
@@ -57,7 +57,7 @@ export function validateConfig(raw, filename=configPath()) {
   keys(service,['id','data_dir','snapshots','worktrees','bind','port','reviewer','default_project','allowed_hosts','allowed_client_cidrs','public_base_url'],'service');
   if (!ids.test(service.id || '')) fail('service.id must be a stable identifier');
   const base=path.dirname(path.resolve(filename));
-  const data=absolute(service.data_dir || path.join(os.homedir(),'.local/share/review-tracker',service.id),base);
+  const data=absolute(service.data_dir || path.join(os.homedir(),'.local/share/know-your-code',service.id),base);
   const snapshots=absolute(service.snapshots || path.join(data,'snapshots'),base);
   const worktrees=absolute(service.worktrees || path.join(data,'review-worktrees'),base);
   if(/[\0-\x1f]/.test(worktrees))fail('Invalid review worktree root');
@@ -231,7 +231,7 @@ export function catalog(config) {
 export function starterConfig({repository,name,filename=defaultConfigPath(),port=4331}={}) {
   const serviceId=crypto.randomUUID(),projectId=crypto.randomUUID(),ledgerId=crypto.randomUUID();
   const initialUi=effectiveUiPreferences();delete initialUi.reviewer;
-  const document={version:2,ui:initialUi,service:{id:serviceId,data_dir:path.join(os.homedir(),'.local/share/review-tracker',serviceId),bind:'127.0.0.1',port,reviewer:'',default_project:repository?projectId:undefined},repositories:{},projects:{},editor_profiles:{none:{label:'No external editor',editor:'none'}}};
+  const document={version:2,ui:initialUi,service:{id:serviceId,data_dir:path.join(os.homedir(),'.local/share/know-your-code',serviceId),bind:'127.0.0.1',port,reviewer:'',default_project:repository?projectId:undefined},repositories:{},projects:{},editor_profiles:{none:{label:'No external editor',editor:'none'}}};
   if(repository){const root=fs.realpathSync(repository);const branch=git(root,['symbolic-ref','-q','HEAD'],true).stdout.trim();if(!branch)fail('Choose an existing named development ref for a detached checkout');document.repositories.repo={path:root};document.projects[projectId]={name:name || path.basename(root),ledger_id:ledgerId,sources:[{id:'source',repository:'repo',development_ref:branch,include:['**'],exclude:[],line_policy:'text-v1',structure:'auto'}]};}
   const raw=stringify(document);validateConfig(raw,filename);return raw;
 }

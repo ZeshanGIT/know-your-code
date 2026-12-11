@@ -1,6 +1,6 @@
 # Security policy
 
-Review Tracker is a self-hosted application for one person. It is designed to run on the same machine as its Git repositories, with the service bound to `127.0.0.1` by default.
+Know Your Code is a self-hosted application for one person. It is designed to run on the same machine as its Git repositories, with the service bound to `127.0.0.1` by default.
 
 The optional remote-access configuration supports direct HTTP on a trusted private network with host and client-address allowlists. It does not provide TLS, reverse-proxy header handling, multi-user authentication, team authorization, or verified reviewer identity. A reviewer name is an attribution value entered by the user. Do not expose this alpha to the public internet or treat a review link as authorization.
 
