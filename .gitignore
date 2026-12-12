@@ -1,6 +1,8 @@
 node_modules/
 dist/
+dist-pages/
 .astro/
+.astro-pages/
 .venv/
 .trace-runtime-*/
 __pycache__/

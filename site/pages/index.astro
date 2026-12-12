@@ -1,0 +1,96 @@
+---
+import '../../src/styles/global.css';
+import { buttonVariants } from '../../src/components/ui/button-variants';
+import WorkbenchPreview from '../components/WorkbenchPreview.astro';
+import '../styles/landing.css';
+
+const release = 'https://github.com/ZeshanGIT/know-your-code/releases/tag/v0.1.0-alpha.3';
+const source = 'https://github.com/ZeshanGIT/know-your-code';
+const basePath = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const canonicalUrl = new URL(basePath, Astro.site).href;
+const noticesUrl = `${basePath}THIRD_PARTY_NOTICES.txt`;
+const primaryButton = buttonVariants({ size: 'lg' });
+const quietButton = buttonVariants({ variant: 'outline', size: 'lg' });
+---
+<html lang="en" data-type="software">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="page-type" content="software" />
+    <meta name="site-kind" content="software" />
+    <meta name="description" content="A self-hosted Rust code review workbench that carries review marks for unchanged lines as a Git baseline advances." />
+    <link rel="canonical" href={canonicalUrl} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Know Your Code — Rust code review for changing codebases" />
+    <meta property="og:description" content="A self-hosted Rust code review workbench that carries review marks for unchanged lines as a Git baseline advances." />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta name="theme-color" content="#ffffff" />
+    <title>Know Your Code — Rust code review for changing codebases</title>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="topbar">
+      <div class="wrap topbar-inner">
+        <a class="wordmark" href="#top">Know Your Code</a>
+        <nav aria-label="Main navigation">
+          <a href="#capabilities">Capabilities</a>
+          <a href="#install">Install</a>
+          <a href={source}>Source</a>
+        </nav>
+        <a class:list={[primaryButton, 'download-link']} href={release}>Download alpha.3</a>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="hero wrap" id="top">
+        <div class="hero-copy">
+          <p class="eyebrow">Rust review workbench · 0.1.0-alpha.3</p>
+          <h1>Rust code review that keeps up with changes.</h1>
+          <p class="lead">Know Your Code carries review marks for unchanged lines as you advance a Git baseline across one or more repositories.</p>
+          <p class="limit">Self-hosted for one reviewer. MIT licensed.</p>
+          <div class="actions">
+            <a class:list={[primaryButton, 'action-button']} href={release}>Download alpha.3</a>
+            <a class:list={[quietButton, 'action-button']} href={source}>View source</a>
+          </div>
+          <p class="platforms">Native bundles for Linux ARM64 and Apple Silicon macOS.</p>
+        </div>
+        <WorkbenchPreview />
+      </section>
+
+      <section class="capabilities" id="capabilities">
+        <div class="wrap">
+          <h2>Review the work that changed.</h2>
+          <div class="feature-grid">
+            <article><h3>Mark lines and ranges</h3><p>Review eligible Rust lines or signatures, stage ranges, and add Markdown annotations or highlight links.</p></article>
+            <article><h3>Carry marks forward</h3><p>Unchanged eligible lines keep their marks when a Git baseline advances. Changed reviewed lines reopen.</p></article>
+            <article><h3>Keep projects scoped</h3><p>Track multiple projects and repositories, each with its own history and managed review worktrees.</p></article>
+          </div>
+          <p class="detail-line">TOML configuration · editor links · five Rust syntax palettes</p>
+        </div>
+      </section>
+
+      <section class="install" id="install">
+        <div class="wrap install-grid">
+          <div>
+            <h2>Install and open a review.</h2>
+            <p>Choose the Linux ARM64 or Apple Silicon macOS archive from the prerelease. Git is required; the archive includes Node, the Python engine, and the web app.</p>
+            <a class:list={[primaryButton, 'action-button']} href={release}>Download alpha.3</a>
+          </div>
+          <div class="commands">
+            <p>After extracting the archive and adding its bin directory to PATH:</p>
+            <pre><code>know-your-code init /absolute/path/to/git-repository
+know-your-code open</code></pre>
+            <p class="alpha-note">Built for one reviewer and Rust-focused code review.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="wrap footer">
+      <span>Know Your Code · MIT License</span>
+      <a href={source}>View source</a>
+      <a href={release}>Alpha.3 release</a>
+      <a href={noticesUrl}>Third-party notices</a>
+    </footer>
+  </body>
+</html>

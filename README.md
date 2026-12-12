@@ -97,3 +97,10 @@ The service binds to loopback by default. Remote browser access is intended only
 ## License and notices
 
 Know Your Code is licensed under the MIT License; see [LICENSE](LICENSE). Third-party components retain their upstream licenses. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md); packaged builds include the license texts collected from the installed runtime dependencies.
+
+
+## Landing page
+
+The product landing page has its own static Astro target: use **npm run pages:dev** to preview it or
+**npm run pages:build** to create **dist-pages/**. See [GITHUB_PAGES.md](GITHUB_PAGES.md) for the
+manual GitHub Pages setup. Pages hosts the landing page only; it does not run the review app.
