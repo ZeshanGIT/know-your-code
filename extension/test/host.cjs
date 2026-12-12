@@ -1,0 +1,26 @@
+const assert = require('node:assert/strict');
+const vscode = require('vscode');
+const fs = require('node:fs');
+const path = require('node:path');
+const {execFileSync} = require('node:child_process');
+exports.run = async () => {
+  const root=process.env.KYC_TEST_FIXTURE, app=path.resolve(__dirname,'../..'), fixture=JSON.parse(fs.readFileSync(path.join(root,'fixture.json')));
+  const launcher=path.join(app,'bin/know-your-code');
+  const cli=(args,input={})=>JSON.parse(execFileSync(launcher,[...args,'--config',fixture.config],{input:JSON.stringify(input),encoding:'utf8'}));
+  const snapshot=()=>execFileSync(path.join(app,'.venv/bin/python'),[path.join(__dirname,'fixture.py'),'snapshot',root],{encoding:'utf8'});
+  const before=snapshot();
+  const roots=cli(['request','--project','project_a','--action','review_roots'],{baseline:1,revision:0});
+  assert.deepEqual(roots.roots.map(r=>r.source_id),['s1','s2']);
+  const status=cli(['status','--project','project_a']);assert.ok(status.files.length);assert.ok(!status.files.some(f=>f.source_id==='s2'));
+  const entry=status.files[0], content=cli(['request','--project','project_a','--action','file'],{baseline:1,path:entry.path}).content;
+  const ext=vscode.extensions.getExtension('know-your-code.know-your-code-review');assert.ok(ext);await ext.activate();
+  const config=vscode.workspace.getConfiguration('knowYourCode');await config.update('companionPath',launcher,vscode.ConfigurationTarget.Global);await config.update('configPath',fixture.config,vscode.ConfigurationTarget.Global);
+  const commands=await vscode.commands.getCommands(true);for(const name of ['selectProject','refresh','openReviewWorkspace','openFile','help'])assert.ok(commands.includes(`knowYourCode.${name}`));
+  assert.ok(!commands.some(x=>/^knowYourCode\.(mark|stage|advance|annotate)/.test(x)));
+  const selected=await vscode.commands.executeCommand('knowYourCode.selectProject','project_a');assert.equal(selected.project_id,'project_a');assert.equal(selected.baseline,1);assert.ok(selected.files.includes(entry.path));
+  await vscode.commands.executeCommand('knowYourCode.review.focus');
+  const uri=await vscode.commands.executeCommand('knowYourCode.openFile',entry.path);assert.equal(uri.scheme,'file');
+  assert.equal(vscode.window.activeTextEditor.document.getText(),content);assert.ok(uri.fsPath.startsWith(roots.roots.find(r=>r.source_id===entry.source_id).path+path.sep));
+  assert.equal(snapshot(),before);assert.ok(!fs.existsSync(path.join(fixture.data,'service.lock')));
+  console.log('Real companion native Extension Development Host test passed');
+};

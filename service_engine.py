@@ -1070,6 +1070,41 @@ def ensure_dir_nofollow(path):
     except BaseException:
         os.close(fd); raise
 
+def review_roots(ctx,x):
+    """Return verified current review worktrees under config then project locks."""
+    assert_identity(ctx,x)
+    with project_lock(ctx):
+        if intent_path(ctx).exists(): fail('An advance requires recovery','needs_recovery')
+        con=open_existing(ctx)
+        if con is None: fail('No baseline exists','not_found')
+        try:
+            # Hold one read snapshot through identity and ownership validation.
+            con.execute('BEGIN')
+            current=current_baseline(con)
+            if current is None: fail('No baseline exists','not_found')
+            require_revision(current,x)
+            schema=con.execute("SELECT value FROM metadata WHERE key='schema'").fetchone()['value']
+            if schema!=SCHEMA: fail('Ledger requires explicit offline schema upgrade','upgrade_required')
+            sources=source_vector(con,current['id'])
+            configured=source_map(ctx)
+            if set(configured)!={source['source_id'] for source in sources}:
+                fail('Configured review scope changed; update the baseline first','scope_mismatch')
+            for source in sources:
+                configured_source=configured[source['source_id']]
+                candidate=source_metadata(configured_source,source['commit_id'])
+                if any(candidate[key]!=source[key] for key in ('repository_id','root','review_ref','scope_json','object_format')):
+                    fail('Configured review scope changed; update the baseline first','scope_mismatch')
+            require_owned_refs(ctx,con,current['id'])
+            roots=[{'source_id':source['source_id'],'repository_id':source['repository_id'],
+                    'commit_id':source['commit_id'],'review_ref':source['review_ref'],
+                    'path':str(owned_worktree(ctx,source))} for source in sources]
+            return {'project_id':ctx['project_id'],'ledger_id':ctx['ledger_id'],
+                    'config_digest':ctx['config_digest'],'baseline':current['id'],
+                    'revision':current['revision'],'roots':roots}
+        finally:
+            con.close()
+
+
 def materialize(ctx,x):
     assert_identity(ctx,x)
     if intent_path(ctx).exists(): fail('An advance requires recovery','needs_recovery')
@@ -1272,6 +1307,7 @@ def dispatch(action,x):
     if action=='advance_preview': return make_preview(ctx,x)
     if action=='advance': return advance_apply(ctx,x)
     if action=='recover': return recover(ctx,x)
+    if action=='review_roots': return review_roots(ctx,x)
     if action=='materialize':
         with project_lock(ctx): return materialize(ctx,x)
     if action in ('context','context_all'): fail('Context checks are no longer supported','unsupported')
@@ -1283,6 +1319,7 @@ def main(action,x):
     # It releases on process death; a surviving engine retains its own lock.
     reads=('status','file','operation_status','bindings','highlight')
     filename=x.get('filename') if action=='config_save' else x.get('_context',{}).get('config_path')
+    if action=='review_roots' and not filename: fail('Configuration path is required','invalid_context')
     if action not in reads and filename:
         lock=Path(filename+'.lock'); lock.parent.mkdir(parents=True,exist_ok=True,mode=0o700)
         with open(lock,'a+b') as handle:

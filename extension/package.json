@@ -1,0 +1,136 @@
+{
+  "name": "know-your-code-review",
+  "displayName": "Know Your Code Review",
+  "publisher": "know-your-code",
+  "version": "0.0.1",
+  "private": true,
+  "description": "Read-only native review workspace for an existing Know Your Code installation.",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "extensionKind": [
+    "workspace"
+  ],
+  "main": "./out/extension.js",
+  "activationEvents": [
+    "onView:knowYourCode.review",
+    "onCommand:knowYourCode.selectProject",
+    "onCommand:knowYourCode.refresh",
+    "onCommand:knowYourCode.openReviewWorkspace",
+    "onCommand:knowYourCode.openFile",
+    "onCommand:knowYourCode.help"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": "limited",
+      "description": "Trust is required to read configuration and run the companion."
+    },
+    "virtualWorkspaces": {
+      "supported": false
+    }
+  },
+  "contributes": {
+    "configuration": {
+      "title": "Know Your Code",
+      "properties": {
+        "knowYourCode.companionPath": {
+          "type": "string",
+          "default": "",
+          "scope": "machine",
+          "description": "Absolute path to the existing Know Your Code CLI launcher on the extension host."
+        },
+        "knowYourCode.configPath": {
+          "type": "string",
+          "default": "",
+          "scope": "machine",
+          "description": "Absolute path to the existing Know Your Code TOML configuration on the extension host."
+        }
+      }
+    },
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "knowYourCode",
+          "title": "Know Your Code",
+          "icon": "media/review.svg"
+        }
+      ]
+    },
+    "views": {
+      "knowYourCode": [
+        {
+          "id": "knowYourCode.review",
+          "name": "Review"
+        }
+      ]
+    },
+    "viewsWelcome": [
+      {
+        "view": "knowYourCode.review",
+        "contents": "Trust this workspace to use Know Your Code.\n[Manage Workspace Trust](command:workbench.trust.manage)",
+        "when": "!isWorkspaceTrusted"
+      }
+    ],
+    "commands": [
+      {
+        "command": "knowYourCode.selectProject",
+        "title": "Know Your Code: Select Project",
+        "icon": "$(list-selection)"
+      },
+      {
+        "command": "knowYourCode.refresh",
+        "title": "Know Your Code: Refresh",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "knowYourCode.openReviewWorkspace",
+        "title": "Know Your Code: Open Review Workspace",
+        "icon": "$(new-window)"
+      },
+      {
+        "command": "knowYourCode.openFile",
+        "title": "Know Your Code: Open Baseline File"
+      },
+      {
+        "command": "knowYourCode.help",
+        "title": "Know Your Code: Setup and Diagnostics",
+        "icon": "$(question)"
+      }
+    ],
+    "menus": {
+      "view/title": [
+        {
+          "command": "knowYourCode.selectProject",
+          "when": "view == knowYourCode.review",
+          "group": "navigation@1"
+        },
+        {
+          "command": "knowYourCode.refresh",
+          "when": "view == knowYourCode.review",
+          "group": "navigation@2"
+        },
+        {
+          "command": "knowYourCode.openReviewWorkspace",
+          "when": "view == knowYourCode.review",
+          "group": "navigation@3"
+        },
+        {
+          "command": "knowYourCode.help",
+          "when": "view == knowYourCode.review",
+          "group": "navigation@4"
+        }
+      ]
+    }
+  },
+  "scripts": {
+    "build": "tsc -p ./",
+    "test": "npm run build && node --test test/*.test.cjs",
+    "test:host": "npm run build && node test/run-host.cjs"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/vscode": "^1.85.0",
+    "@vscode/test-electron": "^3.1.0",
+    "typescript": "^5.7.0"
+  }
+}

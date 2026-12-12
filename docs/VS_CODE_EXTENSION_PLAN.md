@@ -1,6 +1,6 @@
 # Know Your Code: VS Code extension development plan
 
-Date: 2026-12-12. Status: planning; extension implementation has not started.
+Date: 2026-12-12. Status: E01 read-only development prototype qualified on Linux ARM64; later milestones remain proposed. No VSIX or production platform support is claimed.
 
 The product direction is agreed: retain a shared review core, make VS Code the primary development experience, and keep the web interface in maintenance mode initially. The technical design and milestones below are the proposed implementation contract.
 
@@ -161,9 +161,9 @@ Rollback the extension/client code without restoring older review data. Retain t
 
 ## 11. Implementation routing and first assignment
 
-Primary owns architecture, core/data contracts, acceptance and milestone checkpoints. Use GPT-6.1 Terra High helpers for extension implementation, packaging and substantive verification; GPT-6.1 Sol High owns primary and advisor review of consequential contract or provenance changes. Bounded Luna work may cover inventories, mechanical documentation or explicitly contracted non-native tests under the standing review rules. Resume existing contexts where practical and keep write scopes disjoint.
+Primary owns architecture, core/data contracts, acceptance and milestone checkpoints. Use GPT-6.1 Terra High helpers for extension implementation, investigation, tests, verification and bookkeeping; GPT-6.1 Sol High owns primary and advisor review of consequential contract or provenance changes. No Luna, silent model substitution or fast mode. Resume existing contexts where practical and keep write scopes disjoint.
 
-The first implementation assignment is **E01 only**: establish a responsive asynchronous companion connection and open an existing disposable review project in a native R workspace. No live-ledger migration, write commands, Marketplace publication, new language support or web UI redesign is part of that slice.
+The qualified development prototype is **E01 only**: establish a responsive asynchronous companion connection and open an existing disposable review project in a native R workspace. No live-ledger migration, write commands, Marketplace publication, new language support or web UI redesign is part of that slice.
 
 ## 12. Source references and open gates
 

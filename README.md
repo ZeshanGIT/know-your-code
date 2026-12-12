@@ -96,7 +96,7 @@ The service binds to loopback by default. Remote browser access is intended only
 
 ## Roadmap
 
-A native VS Code extension is planned around the shared review core. The web interface is in maintenance mode; extension implementation has not started and no extension release is available. See the [extension development plan](docs/VS_CODE_EXTENSION_PLAN.md).
+A read-only VS Code development prototype is available around the shared review core; no extension release is available. The web interface is in maintenance mode. See the [prototype setup](extension/README.md) and [extension development plan](docs/VS_CODE_EXTENSION_PLAN.md).
 
 ## License and notices
 
