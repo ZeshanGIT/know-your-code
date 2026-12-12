@@ -1,0 +1,9 @@
+**
+!package.json
+!README.md
+!LICENSE
+!out/
+!out/extension.js
+!out/bridge.js
+!media/
+!media/review.svg

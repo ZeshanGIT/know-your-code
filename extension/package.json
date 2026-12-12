@@ -125,12 +125,23 @@
   "scripts": {
     "build": "tsc -p ./",
     "test": "npm run build && node --test test/*.test.cjs",
-    "test:host": "npm run build && node test/run-host.cjs"
+    "test:host": "npm run build && node test/run-host.cjs",
+    "package": "npm run build && node -e \"require('node:fs').mkdirSync('artifacts',{recursive:true})\" && vsce package --no-dependencies --out artifacts/know-your-code-review-e01-dev.vsix"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",
     "@types/vscode": "^1.85.0",
     "@vscode/test-electron": "^3.1.0",
+    "@vscode/vsce": "4.1.1",
     "typescript": "^5.7.0"
-  }
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ZeshanGIT/know-your-code.git"
+  },
+  "bugs": {
+    "url": "https://github.com/ZeshanGIT/know-your-code/issues"
+  },
+  "homepage": "https://github.com/ZeshanGIT/know-your-code"
 }
