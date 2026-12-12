@@ -8,6 +8,7 @@ Milestone tags are immutable. Compare source without resetting a working checkou
 | Native alpha packaging | `milestones/release-packaging` | `2967bb101bd43ad39078ad233e2d1e5e9b9d3429` | Pinned dependencies, native bundle and notice collection, release CI and Linux ARM64 qualification; Mac qualification and publication remain pending. |
 | Public alpha.3 | `v0.1.0-alpha.3` | `18358ce04fdd8e43d11f3ebe9dfdae4f3b09d143` | [Published prerelease](https://github.com/ZeshanGIT/know-your-code/releases/tag/v0.1.0-alpha.3); Linux ARM64 and macOS ARM64 artifacts passed clean native CI and fresh-install smoke. |
 | Static landing page | `milestones/landing-page` | `caf423331221437e6b0f871549506f5d17386f19` | Separate static Astro target and manual GitHub Pages workflow; setup and deployment remain user-controlled. |
+| VS Code E01 read-only prototype | `milestones/vscode-e01-read-only` | `2fe2df76671abc7154439e0288b01ce07f280b0a` | Linux ARM64 development-host qualification; no VSIX release or production platform support. Requires a source companion containing `review_roots`; config 2, catalog 2 and ledger 4 unchanged. Roll back code without restoring review data. |
 
 The immutable `v0.1.0-alpha.1` tag points to `4bebe9aa68ddbe8db3b06a84ea4244f4e4282464`. Its native release workflow failed before packaging because the Python test command used a system interpreter without the installed virtual-environment dependencies. It produced no release or assets; the qualified application runtime was unaffected. The corrected release driver was tagged as `v0.1.0-alpha.2`.
 
