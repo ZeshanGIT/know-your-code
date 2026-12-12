@@ -161,7 +161,7 @@ Rollback the extension/client code without restoring older review data. Retain t
 
 ## 11. Implementation routing and first assignment
 
-Primary owns architecture, core/data contracts, acceptance and milestone checkpoints. Reuse related Terra High helpers for extension implementation, packaging and substantive verification; Sol High advisors review consequential contract or provenance changes. Bounded Luna work may cover inventories, mechanical documentation or explicitly contracted non-native tests under the standing review rules. Resume existing contexts where practical and keep write scopes disjoint.
+Primary owns architecture, core/data contracts, acceptance and milestone checkpoints. Use GPT-6.1 Terra High helpers for extension implementation, packaging and substantive verification; GPT-6.1 Sol High owns primary and advisor review of consequential contract or provenance changes. Bounded Luna work may cover inventories, mechanical documentation or explicitly contracted non-native tests under the standing review rules. Resume existing contexts where practical and keep write scopes disjoint.
 
 The first implementation assignment is **E01 only**: establish a responsive asynchronous companion connection and open an existing disposable review project in a native R workspace. No live-ledger migration, write commands, Marketplace publication, new language support or web UI redesign is part of that slice.
 
