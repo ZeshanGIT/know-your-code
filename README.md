@@ -94,6 +94,10 @@ The CLI and the app's **Complete update** and **Roll back update** actions requi
 
 The service binds to loopback by default. Remote browser access is intended only over a trusted private network using direct HTTP and the configured host and client-address allowlists. This alpha does not provide TLS termination, reverse-proxy support, multi-user authentication, or public hosting. See [SECURITY.md](SECURITY.md) before changing the bind address.
 
+## Roadmap
+
+A native VS Code extension is planned around the shared review core. The web interface is in maintenance mode; extension implementation has not started and no extension release is available. See the [extension development plan](docs/VS_CODE_EXTENSION_PLAN.md).
+
 ## License and notices
 
 Know Your Code is licensed under the MIT License; see [LICENSE](LICENSE). Third-party components retain their upstream licenses. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md); packaged builds include the license texts collected from the installed runtime dependencies.
